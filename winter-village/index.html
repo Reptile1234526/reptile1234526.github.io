@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Winter Village stall compass</title>
+<meta name="claude:search" content="A phone page for finding stalls at the Bryant Park holiday market. Pick where you are and the stall you want, and a large compass arrow points the way with the distance in feet and a small park map. Cranberry and snow-white look with an ice-blue arrow. Also called a market finder, stall locator or wayfinding compass.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#8c1c2b,#3a0a12);--card:light-dark(#fff,#1c0a0e);--ink:light-dark(#1d1012,#f6eef0);--soft:light-dark(#6b5a5d,#c9b5b9);--snow:#fff;--ice:#5cc8ff;--line:light-dark(#ead9dc,#4a2a31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+main{max-width:560px;margin:0 auto;padding:14px 16px 40px}
+h1{font:700 32px/1.05 Outfit,system-ui,sans-serif;color:var(--snow);margin:6px 0 14px}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:14px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pick button{all:unset;cursor:pointer;background:light-dark(#f7eef0,#2a1217);border-radius:16px;padding:10px 12px;min-height:44px}
+.pick button:focus-visible,.btn:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.pick small{display:block;color:var(--soft);font-size:13px}
+.pick b{display:block;font:600 16px/1.25 Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dial{position:relative;width:min(78vw,320px);aspect-ratio:1;margin:8px auto 4px}
+.dial svg{width:100%;height:100%;display:block}
+#arrow{transform-origin:50% 50%;transition:transform .25s linear}
+@media(prefers-reduced-motion:reduce){#arrow{transition:none}}
+.dist{text-align:center;font:700 44px/1 Outfit,sans-serif;margin-top:4px}
+.dir{text-align:center;color:var(--soft);margin:6px 0 10px}
+.here{display:none;text-align:center;font:700 28px/1.1 Outfit,sans-serif;color:#1a9e55;margin:6px 0}
+.btn{appearance:none;border:0;border-radius:999px;background:var(--bg);color:#fff;font:600 16px Inter,sans-serif;padding:12px 18px;min-height:44px;cursor:pointer;width:100%}
+.btn.alt{background:light-dark(#f7eef0,#2a1217);color:var(--ink)}
+.row{display:flex;gap:10px;margin-top:10px}.row .btn{flex:1}
+.note{font-size:13px;color:var(--soft);margin:10px 0 0}
+#map{width:100%;display:block}
+.sheet{position:fixed;inset:0;background:var(--card);z-index:9;display:none;flex-direction:column}
+.sheet.on{display:flex}
+.sheet header{padding:14px 16px 8px;display:flex;gap:10px;align-items:center}
+.sheet input{flex:1;font:16px Inter,sans-serif;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink)}
+.sheet input:focus{outline:none;border-color:var(--ice)}
+.sheet .x{all:unset;cursor:pointer;padding:10px;font-weight:600}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:0 16px 8px;flex:none}
+.cats button{flex:none;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 12px;font:13px Inter,sans-serif;min-height:36px}
+.cats button.on{background:var(--bg);color:#fff;border-color:transparent}
+ul{list-style:none;margin:0;padding:0 8px 30px;overflow-y:auto;flex:1}
+li button{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;width:100%;padding:11px 8px;border-bottom:1px solid var(--line);box-sizing:border-box}
+li .code{flex:none;width:44px;text-align:center;font:700 13px Outfit,sans-serif;background:light-dark(#f7eef0,#2a1217);border-radius:10px;padding:5px 0}
+li .nm{display:block;font-weight:600}li .ct{display:block;font-size:13px;color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+<h1>Winter Village compass</h1>
+
+<section class="card">
+  <div class="pick">
+    <button id="fromBtn"><small>From</small><b id="fromName">Choose a stall</b></button>
+    <button id="toBtn"><small>Take me to</small><b id="toName">Choose a stall</b></button>
+  </div>
+
+  <div class="dial">
+    <svg viewBox="0 0 200 200" aria-label="Compass arrow">
+      <circle cx="100" cy="100" r="94" fill="none" stroke="var(--line)" stroke-width="3"/>
+      <circle cx="100" cy="100" r="80" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 6"/>
+      <g id="arrow">
+        <path d="M100 14 L132 110 L100 92 L68 110 Z" fill="var(--ice)"/>
+        <path d="M100 92 L132 110 L100 186 L68 110 Z" fill="var(--line)"/>
+        <circle cx="100" cy="100" r="7" fill="var(--card)" stroke="var(--ice)" stroke-width="3"/>
+      </g>
+    </svg>
+  </div>
+  <div class="here" id="here">You're here</div>
+  <div class="dist" id="dist">–</div>
+  <div class="dir" id="dir">Pick where you are and where you're going.</div>
+
+  <button class="btn" id="compassBtn">Tap to start the compass</button>
+  <div class="row">
+    <button class="btn alt" id="arrivedBtn">I'm here now</button>
+    <button class="btn alt" id="swapBtn">Swap</button>
+  </div>
+  <div class="row"><button class="btn alt" id="pinBtn">Pin this stall here</button></div>
+  <p class="note" id="status">Tap start to turn on GPS and the compass.</p>
+</section>
+
+<section class="card">
+  <svg id="map" viewBox="-30 -26 330 196" aria-label="Park map"></svg>
+  <p class="note">42nd St is at the top, the library on the right. Each stall's side of the park comes from its kiosk code (N, S, E, W; R is around the rink). Where it sits along that side is my best guess, so look for the kiosk code on the stall's sign as you get close.</p>
+</section>
+
+<p class="note" style="color:#f3d9de">Stall list from the park's published holiday shops directory. Stall positions are approximate until you pin one: stand at a stall, pick it as your target and tap "Pin this stall here" to save its exact spot on this phone. GPS between tall buildings can be off by 30 to 100 feet.</p>
+</main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <header><input id="q" type="search" placeholder="Search stalls, food, kiosk code" autocomplete="off"><button class="x" id="close">Done</button></header>
+  <div class="cats" id="cats"></div>
+  <ul id="list"></ul>
+</div>
+
+<script>
+{
+const RAW = `N43|Aleja Avila|A;N39|Arponcho|A;N5|Askan|A;N44|The Factory 231|A;E4|French York|A;W7|Himalayan Artwear|A;N17|Hola! I'm Back|A;E40|KCL Handmade Shop|A;N45|Lazyjack Press|A;E22|Mure + Grand|A;W31|Mure + Grand|A;E51|Nirvanna Designs|A;E15|NYC Touch|A;E45|Ororo Heated Apparel|A;W3|Patches & Pins|A;E13|Paul Aude Designs|A;N50|Pook|A;S3|Rayerbag|A;W26|Sabyloo|A;N37|Sapphire Glow|A;N23|Sirko|A;E49|SM Wardrobe|A;E7|State of Gratitude|A;E10|United Leather|A;W2|Alchemist|R;W5|Alex Star & Kanami|R;E47|Artisans of New York|R;N16|Blown Away|R;W18|Book Page Art|R;N51|Brooklyn Art Factory|R;E39|(By) Aleisha|R;N4|Centuries Clayworks|R;W37|Claudia Pearson|R;E3|Colorful New York|R;E28|The Curious Desk|R;N40|Drawings of New York|R;N48|Flutter by Katie|R;E27|India & Purry|R;N13|Intuitive Creations by Sara B|R;W39|Joel Holland Storefronts|R;E32|Kalsang Pottery|R;E25|Lemon Zesty|R;E8|Melsy's Illustrations|R;W10|Metal Park|R;N22|Mogutable|R;W4|Natchie|R;N7|1980s NYC Subway|R;W6|One Million Roses|R;E35|Paintings by Yvoni|R;N35|Paste + Jason Laurits|R;N25|Pigeon Be Pigeon|R;N11|Pinky Pilots|R;E41|Reecii|R;W42|Tribu Art|R;E30|Brooklyn Woke Vintage|G;W29|Bryant Park Shop|G;N29|Juni BK|G;N27|JustStars|G;N8|Merry Crystals|G;N10|Mr. Marker Gifts for Golfers|G;N3|Pamela Barsky|G;N47|Roxelana Fine Gifts|G;W36|Silly Puppets|G;E26|Tibet Tree of Life|G;S34|World Gifts|G;E31|Dr. Silkman's Body Emporium|B;E42|Earth's Energy Gems|B;E36|Ebb & Flow|B;W24|Esthetic Living|B;W17|5th & Madison|B;W33|Herbs Fit Life|B;E5|Mumu Bath|B;W41|SallyeAnder|B;N41|Scentual Aroma|B;E14|Shalant Candles|B;N26|Soap & Paper Factory|B;E33|Christmas in New York|H;W11|North Pole|H;N52|St. Petersburg Collections|H;N46|Santa's Workshop|H;N32|Biquette|M;N18|Chopstick Art|M;N1|Gone to the Dogs|M;E20|Likha|M;N2|Luuma Home|M;N28|Maly Mexican Treasures|M;E34|Mariasch Studios|M;N34|Meow Parlour|M;E48|Natural Olivewood|M;N36|Peaceful Stone Lights|M;N31|Three Bluebirds|M;S2|Tribal Home|M;N30|Wanderlight|M;N6|Andrew Clark Creations|J;E23|B. Beaux Designs|J;E21|Bara Boheme|J;S4|Brooklyn Bay|J;E6|By Aris|J;N24|Damarys Galeano|J;N15|Dearest Brooklyn|J;W34|Donna C Jewelry|J;E12|Doviana|J;N42|Elke Van Dyke Design|J;E29|Friction Jewelry|J;N38|Gabriela Ceballos NY|J;W38|Inchen Sonam|J;E38|Jewels By Atlantis|J;E24|K2 Pearls|J;E9|Little Village Crafts|J;S1|Lucky Snake|J;N33|Riverstone Jewelry|J;E11|Stone Flower|J;N12|Terry Ross Jewelry|J;W1|Three Angels|J;E50|Vivi Sun Jewelry|J;W40|Yumi Jewelry + Plants|J;E44|Declan|K;N14|Fluffy Alpacas|K;W23|Mr. Ellie Pooh|K;E37|New York Puzzle Company|K;W25|The Picnic Day|K;N20|Cantina Royal Hot Sauce|P;W9|Hell's Kitchen Hot Sauce|P;S33|HoneyGramz|P;E16|Manor Sangria|P;E17|Miss Tea|P;W35|Spice Professors|P;N21|The Truffleist|P;E18|Wood Fire Food|P;E1|Après Cocoa|S;S10|Babka Bailout|S;W13|Baked by Melissa|S;W12|The Belgian Chocolate Factory|S;S32|Bliss Brûlée|S;W19|Buttermee Pancakes|S;W15|Cocoa Cabin|S;S26|Crepe Café|S;E2|The Daily Cone|S;S5|Disco Nuts|S;S17|Down the Chimney|S;R4|Frida's Favorites Churros|S;N19|Gone Bananas Bread|S;N53|Hudson & Orchard|S;W22|Ian's Cookie Jar|S;S25|Last Crumb|S;N57|Loca Madre|S;S12|Minuto Bauli|S;E43|No Chewing Allowed!|S;N49|NoW Chewing Allowed!|S;W16|Ovelia|S;E19|Royce Chocolate|S;S16|Serendipity3|S;W27|Strawberro|S;S8|Sweet Tooth|S;W28|United Chocolate Works|S;W21|Winter Pie Shop|S;S15|Wonderen Stroopwafels|S;E46|Woops!|S;N9|Baked Cheese Haus|F;R9|Bao by Kaya|F;S30|Biang Biang Noodles|F;S22|Birria LES|F;S35|Breezy Hill Orchard|F;R8|Casa Toscana|F;S6|Chama Mama|F;S13|Chanta Casa De Empanadas|F;N54|Cheese Wheel Pasta|F;S23|Cheesesteaks by The Truffleist|F;S31|Chubby Taco|F;R3|Crispy Chick|F;W20|Cuddle Crepes|F;S28|Curds The Word|F;N58|Destination Dumplings|F;S27|Dorado Tacos & Quesadillas|F;R6|Doughnuttery|F;S21|4x4 Burger|F;S24|German Bratwurst|F;S7|Gnocchi on 9th|F;S29|Gunther's|F;W14|Happy Dumpling|F;R5|Home Frite|F;S11|Joey Bats Café|F;R2|Kouklí Saucy Greek|F;N56|La Palapa Tamales|F;R7|Lazy Dog|F;S14|Mighty Meatballs|F;N60|Palenque Empanadas & Arepas|F;S19|Petisco Brazuca|F;W8|Pickle Me Pete|F;S20|Pizza By The Truffleist|F;N59|Red Hook Lobster Pound|F;S9|Spud Potato|F;N55|Toastieland|F;S18|12 Chairs Shuk|F;R1|Wafels & Dinges|F;L1|The rink|L;L2|The Lodge|L;L3|Lowell Fountain|L`;
+const CATS = {A:'Clothes & accessories',R:'Art',G:'Gifts',B:'Bath & beauty',H:'Holiday decor',M:'Home',J:'Jewelry',K:'Kids & games',P:'Pantry',S:'Sweets',F:'Food',L:'Landmarks'};
+const SIDE = {N:'42nd St side',S:'40th St side',E:'library end',W:'6th Ave end',R:'around the rink',L:'landmark'};
+const MAX = {N:60,S:35,E:51,W:42,R:9};
+const W = 190, H = 135, RX = 100, RY = 68;
+
+function place(code){
+  const p = code[0], n = +code.slice(1);
+  if (p==='L') return [[RX,RY],[160,68],[22,68]][n-1];
+  const t = (n-1)/Math.max(1,MAX[p]-1);
+  if (p==='N') return [14+t*164, 122];
+  if (p==='S') return [14+t*164, 13];
+  if (p==='W') return [8, 16+t*103];
+  if (p==='E') return [182, 12+t*111];
+  const a = -Math.PI/2 + t*2*Math.PI*(8/9);
+  return [RX+62*Math.cos(a), RY+38*Math.sin(a)];
+}
+const stalls = RAW.split(';').map(r=>{const [code,name,cat]=r.split('|');const [x,y]=place(code);return {code,name,cat,x,y,id:code+'·'+name}});
+const byId = Object.fromEntries(stalls.map(s=>[s.id,s]));
+
+const $ = id=>document.getElementById(id);
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let from = byId[store.get('wv-from')]||null, to = byId[store.get('wv-to')]||null;
+let heading = null, picking = 'to', cat = '', gps = null, useGps = true;
+let pins = {}; try{ pins = JSON.parse(store.get('wv-pins')||'{}') }catch(e){}
+const GPS_ITEM = {id:'gps',code:'GPS',name:'My location',cat:'L'};
+function pos(s){ return pins[s.id]||[s.x,s.y]; }
+const C = {lat:40.75361, lon:-73.98389, x:100, y:68};
+function toLocal(lat,lon){ const N=(lat-C.lat)*111320, E=(lon-C.lon)*84330; return [C.x+N*-0.4848+E*0.8746, C.y+N*0.8746+E*0.4848]; }
+function origin(){ if(useGps&&gps) return [gps.x,gps.y]; return from?pos(from):null; }
+
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+// Local park frame: +x points toward the library (true bearing 119°), +y toward 42nd St (29°).
+const GRID = 29;
+function vec(){ const o=origin(); if(!o||!to) return null; const t=pos(to); const dx=t[0]-o[0], dy=t[1]-o[1]; return {dx,dy,m:Math.hypot(dx,dy),bear:(GRID+Math.atan2(dx,dy)*180/Math.PI+360)%360}; }
+
+function words(dx,dy){
+  const parts=[];
+  if (Math.abs(dy)>12) parts.push(dy>0?'toward 42nd St':'toward 40th St');
+  if (Math.abs(dx)>12) parts.push(dx>0?'toward the library':'toward 6th Ave');
+  return parts.length?parts.join(' and '):'right nearby';
+}
+
+function render(){
+  $('fromName').textContent = (useGps&&gps) ? 'My location (±'+Math.round(gps.acc*3.281)+' ft)' : (useGps ? 'My location (waiting)' : (from?from.name:'Choose a stall'));
+  $('toName').textContent = to?to.name:'Choose a stall';
+  const v = vec();
+  if (!v){ $('dist').textContent='–'; $('here').style.display='none'; drawMap(); return; }
+  const ft = v.m*3.281;
+  const close = ft < 30;
+  const poor = useGps&&gps&&gps.acc>25;
+  $('here').style.display = close?'block':'none';
+  $('dist').textContent = close ? '' : '~'+(Math.round(ft/10)*10)+' ft';
+  $('dir').textContent = (close ? 'Look around for kiosk '+to.code+'.' : 'Head '+words(v.dx,v.dy)+'. Look for kiosk '+to.code+' ('+SIDE[to.code[0]]+').') + (pins[to.id]?' Pinned spot.':' Spot approximate.') + (poor?' GPS is weak right now, so the arrow may wander.':'');
+  // With a compass, the arrow points in the real world. Without one, it points on the map (42nd St up).
+  const rot = heading==null ? (v.bear-GRID) : (v.bear-heading);
+  $('arrow').style.transform = 'rotate('+rot+'deg)';
+  drawMap();
+}
+
+function drawMap(){
+  const fy = y=>H-y;
+  let s = '';
+  s += '<rect x="0" y="0" width="'+W+'" height="'+H+'" rx="6" fill="light-dark(#f4ecee,#2a1217)"/>';
+  s += '<rect x="'+(W+6)+'" y="10" width="70" height="'+(H-20)+'" rx="4" fill="var(--line)"/>';
+  s += '<text x="'+(W+41)+'" y="'+(H/2+4)+'" text-anchor="middle" font-size="10" fill="var(--soft)">Library</text>';
+  s += '<ellipse cx="'+RX+'" cy="'+fy(RY)+'" rx="48" ry="28" fill="#cfefff" stroke="#5cc8ff"/>';
+  s += '<text x="'+RX+'" y="'+(fy(RY)+4)+'" text-anchor="middle" font-size="10" fill="#1d5a7a">Rink</text>';
+  s += '<text x="'+(W/2)+'" y="-10" text-anchor="middle" font-size="10" fill="var(--soft)">42nd St</text>';
+  s += '<text x="'+(W/2)+'" y="'+(H+18)+'" text-anchor="middle" font-size="10" fill="var(--soft)">40th St</text>';
+  s += '<text x="-16" y="'+(H/2)+'" text-anchor="middle" font-size="10" fill="var(--soft)" transform="rotate(-90 -16 '+(H/2)+')">6th Ave</text>';
+  for (const st of stalls) if (st.cat!=='L') s += '<circle cx="'+st.x.toFixed(1)+'" cy="'+fy(st.y).toFixed(1)+'" r="1.8" fill="var(--soft)" opacity=".5"/>';
+  const o=origin(), t=to?pos(to):null;
+  if (o&&t) s += '<line x1="'+o[0]+'" y1="'+fy(o[1])+'" x2="'+t[0]+'" y2="'+fy(t[1])+'" stroke="#5cc8ff" stroke-width="2.5" stroke-dasharray="5 4"/>';
+  if (o) s += '<circle cx="'+o[0]+'" cy="'+fy(o[1])+'" r="6" fill="#8c1c2b" stroke="#fff" stroke-width="2"/>';
+  if (t) s += '<circle cx="'+t[0]+'" cy="'+fy(t[1])+'" r="6" fill="#5cc8ff" stroke="#fff" stroke-width="2"/>';
+  $('map').innerHTML = s;
+}
+
+// Picker sheet
+$('cats').innerHTML = '<button data-c="" class="on">All</button>'+Object.entries(CATS).map(([k,v])=>'<button data-c="'+k+'">'+esc(v)+'</button>').join('');
+function list(){
+  const q = $('q').value.trim().toLowerCase();
+  const rows = stalls.filter(s=>(!cat||s.cat===cat)&&(!q||s.name.toLowerCase().includes(q)||s.code.toLowerCase()===q||CATS[s.cat].toLowerCase().includes(q)))
+    .sort((a,b)=>a.name.localeCompare(b.name));
+  $('list').innerHTML = (picking==='from'&&!q?'<li><button data-id="gps"><span class="code">GPS</span><span><span class="nm">My location</span><span class="ct">Use the phone\'s GPS</span></span></button></li>':'') + rows.map(s=>'<li><button data-id="'+esc(s.id)+'"><span class="code">'+(s.cat==='L'?'•':esc(s.code))+'</span><span><span class="nm">'+esc(s.name)+'</span><span class="ct">'+esc(CATS[s.cat])+' · '+esc(SIDE[s.code[0]])+'</span></span></button></li>').join('') || '<li style="padding:16px;color:var(--soft)">No stall matches that.</li>';
+}
+function openSheet(which){ picking=which; $('q').value=''; $('q').placeholder = which==='from'?'Which stall are you standing at?':'Search stalls, food, kiosk code'; list(); $('sheet').classList.add('on'); setTimeout(()=>$('q').focus(),50); }
+function closeSheet(){ $('sheet').classList.remove('on'); }
+$('fromBtn').addEventListener('click',()=>openSheet('from'));
+$('toBtn').addEventListener('click',()=>openSheet('to'));
+$('close').addEventListener('click',closeSheet);
+$('q').addEventListener('input',list);
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;for(const x of $('cats').children)x.classList.toggle('on',x===b);list();});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;if(b.dataset.id==='gps'){useGps=true;closeSheet();render();return;}const s=byId[b.dataset.id];if(picking==='from'){from=s;useGps=false;store.set('wv-from',s.id)}else{to=s;store.set('wv-to',s.id)}closeSheet();render();});
+$('swapBtn').addEventListener('click',()=>{[from,to]=[to,from];if(from)store.set('wv-from',from.id);if(to)store.set('wv-to',to.id);render();});
+$('arrivedBtn').addEventListener('click',()=>{if(!to)return;if(!useGps){from=to;store.set('wv-from',from.id);}render();openSheet('to');});
+$('pinBtn').addEventListener('click',()=>{ if(!to){ $('status').textContent='Pick the stall you are standing at as the target, then pin it.'; return; } if(!gps){ $('status').textContent='Waiting for GPS before I can pin.'; return; } pins[to.id]=[gps.x,gps.y]; store.set('wv-pins',JSON.stringify(pins)); $('status').textContent='Pinned '+to.name+' at your spot (±'+Math.round(gps.acc*3.281)+' ft).'; render(); });
+function startGps(){
+  if(!navigator.geolocation){ gpsOff(); return; }
+  navigator.geolocation.watchPosition(p=>{ const [x,y]=toLocal(p.coords.latitude,p.coords.longitude); gps={x,y,acc:p.coords.accuracy}; render(); }, ()=>gpsOff(), {enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+}
+function gpsOff(){ useGps=false; gps=null; $('status').textContent='GPS is off, so pick the stall you are standing at under From.'; render(); }
+
+// Compass
+const DECL = -13; // magnetic declination in Midtown, degrees
+let got = false, absSeen = false;
+function onOri(e){
+  let h = null;
+  if (typeof e.webkitCompassHeading==='number') h = e.webkitCompassHeading + DECL;
+  else if (e.absolute && e.alpha!=null) { h = 360 - e.alpha; absSeen = true; }
+  else return;
+  const so = (screen.orientation&&screen.orientation.angle)||0;
+  heading = ((h+so)%360+360)%360; got = true; render();
+}
+async function startCompass(){
+  startGps();
+  $('status').textContent='Starting compass…';
+  try{
+    if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission==='function'){
+      const r = await DeviceOrientationEvent.requestPermission();
+      if (r!=='granted') throw new Error('denied');
+    }
+    addEventListener('deviceorientationabsolute',onOri);
+    addEventListener('deviceorientation',onOri);
+  }catch(e){ unavailable(); return; }
+  setTimeout(()=>{ if(!got) unavailable(); else { $('compassBtn').style.display='none'; $('status').textContent='Compass on. Hold your phone flat, top pointing ahead.'; } },1500);
+}
+function unavailable(){
+  heading=null; render();
+  $('compassBtn').style.display='none';
+  $('status').textContent='The compass sensor is off, so the arrow points on the map (42nd St is up). Line the map up with the streets.';
+}
+$('compassBtn').textContent='Tap to start GPS and compass';
+$('compassBtn').addEventListener('click',startCompass);
+
+render();
+}
+</script>
+</body>
+</html>

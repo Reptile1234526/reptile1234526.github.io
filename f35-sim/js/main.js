@@ -142,6 +142,7 @@ function act(a) {
     case 'pause': togglePause(); break;
     case 'menu': setMenu(!menuOpen); break;
     case 'tilt': tilt?.toggle(); break;
+    case 'invertPitch': if (input.touch) { input.touch.setInvert(!input.touch.invert); say(input.touch.invert ? 'Pitch inverted: drag up to lift the nose' : 'Pitch normal: drag down to lift the nose'); } break;
     case 'camCycle': camMode = { chase: 'cockpit', cockpit: 'orbit', orbit: 'tower', tower: 'chase' }[camMode]; say({ chase: 'Chase camera', cockpit: 'Cockpit camera', orbit: 'Orbit camera (drag to look)', tower: 'Tower camera' }[camMode]); break;
     default: if (rig) { const r = rig.toggle(a, jet); if (r) say(r); }
   }
@@ -180,6 +181,7 @@ const BUTTONS = [
   ['canopy', 'Canopy', 'C'], ['ladder', 'Ladder', 'K'], ['hook', 'Hook', 'H'], ['nav', 'Position lights', 'L'], ['formation', 'Formation lights', 'O'],
   ['landing', 'Landing light', 'N'], ['refuel', 'Refuel door', 'U'], ['belly', 'Belly doors', 'J'], ['shoulder', 'Shoulder door', 'Y'], ['visor', 'Visor', 'M'],
 ];
+if (TOUCH) BUTTONS.unshift(['invertPitch', 'Invert pitch', '']);
 $('buttons').innerHTML = BUTTONS.map(([a, t, k]) => `<button data-a="${a}"><span>${t}</span><kbd>${k}</kbd></button>`).join('');
 $('times').innerHTML = [['tday', 'Day'], ['tsunset', 'Sunset'], ['tnight', 'Night']].map(([a, t]) => `<button data-a="${a}">${t}</button>`).join('');
 $('missions').innerHTML = [['refuelMission', 'Refuel from tanker', '5'], ['autoThrottle', 'Speed match', '7'], ['cableMission', 'Cable-catch landing', '6'], ['reset', 'Runway start', 'R'], ['air', 'Air start', 'T']].map(([a, t, k]) => `<button data-a="${a}"><span>${t}</span><kbd>${k}</kbd></button>`).join('');
@@ -190,11 +192,11 @@ function updateButtons() {
   const on = { start: jet.engine.running, parking: jet.parkingBrake, gear: s.gear === 'down' || s.gear === 'lowering', flaps: jet.flapsTarget > 0, airbrake: jet.airbrakeOn,
     canopy: s.canopy, ladder: s.ladder === 'out' || s.ladder === 'extending', hook: s.hook === 'down' || s.hook === 'lowering', nav: s.navLights, formation: s.formationLights,
     landing: s.landingLight, refuel: s.refuel, belly: s.belly, shoulder: s.shoulder, visor: s.visor,
-    autoThrottle: auto.on, tday: world.time === 'day', tsunset: world.time === 'sunset', tnight: world.time === 'night',
+    autoThrottle: auto.on, invertPitch: !!input.touch?.invert, tday: world.time === 'day', tsunset: world.time === 'sunset', tnight: world.time === 'night',
     cam1: camMode === 'chase', cam2: camMode === 'cockpit', cam3: camMode === 'orbit', cam4: camMode === 'tower' };
   document.querySelectorAll('button[data-a]').forEach((b) => b.classList.toggle('on', !!on[b.dataset.a]));
 }
-$('go').addEventListener('click', () => { started = true; $('intro').hidden = true; sound.start(); togglePause(false); updateButtons(); });
+$('go').addEventListener('click', () => { started = true; $('intro').hidden = true; input.touch?.showGuide(); sound.start(); togglePause(false); updateButtons(); });
 $('resume').addEventListener('click', () => togglePause(false));
 $('muteBtn').addEventListener('click', () => { sound.muted = !sound.muted; $('muteBtn').textContent = sound.muted ? 'Sound off' : 'Sound on'; $('muteBtn').blur(); });
 
@@ -272,7 +274,12 @@ function frame(now) {
   placeCamera(dt || 1 / 60);
   sound.update(e.rpm, e.ab, sound.muted || paused || !started, camMode === 'cockpit');
   hud.throttle = c.throttle; hud.auto = auto.on;
-  input.touch?.showThrottle(c.throttle);
+  if (input.touch) {
+    const t = input.touch, e = jet.engine;
+    t.showThrottle(c.throttle); t.onGround = jet.onGround;
+    t.setHint(!e.running && !(e.starting > 0) ? 'start' : jet.onGround && jet.parkingBrake && e.running ? 'parking'
+      : !jet.onGround && jet.pos.y > 120 && jet.gearPos > 0.99 && jet.ias > 90 ? 'gear' : null);
+  }
   let m = performance.now() < msgUntil ? msg : '';
   if (!m && started && !jet.crashed) m = tanker.guideText();
   if (jet.tailStrike && jet.time - jet.tailStrike < 2) m = 'Tail strike! Lower the nose a little';

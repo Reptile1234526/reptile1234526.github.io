@@ -77,6 +77,8 @@ export class Input {
       if (t.stick) { c.pitch = t.stick.pitch; c.roll = t.stick.roll; }
       else if (t.tilt) { c.pitch = t.tilt.pitch; c.roll = t.tilt.roll; }
       if (t.yaw) c.yaw = ease(c.yaw, t.yaw, 5);
+      // on the ground, moving the stick sideways steers the nose wheel too
+      else if (t.onGround && t.stick) c.yaw = t.stick.roll;
       if (t.throttle !== null && t.throttle !== undefined) c.throttle = t.throttle;
       c.brake = Math.max(c.brake, t.brake);
     }

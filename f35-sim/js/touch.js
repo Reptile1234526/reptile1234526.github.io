@@ -7,21 +7,35 @@ export function buildTouch(input, act) {
   const el = (tag, cls, html, parent = document.body) => { const e = document.createElement(tag); e.className = cls; if (html) e.innerHTML = html; parent.appendChild(e); return e; };
   const t = input.touch = { stick: null, yaw: 0, brake: 0, throttle: null };
 
-  // stick: drag the knob; down is stick back (nose up), like a real stick
+  // stick: put your left thumb down anywhere on the left side and the stick appears under it.
+  // Drag down to lift the nose (like pulling a real stick back), sideways to roll. "Invert pitch" in the menu flips it.
+  const zone = el('div', 'tzone');
   const pad = el('div', 'tpad', '<div class="tknob"></div>'), knob = pad.firstChild;
-  const R = 56;
-  pad.addEventListener('pointerdown', (e) => { pad.setPointerCapture(e.pointerId); pad.dataset.id = e.pointerId; move(e); e.preventDefault(); });
+  const R = 56; let cx = 0, cy = 0;
+  try { t.invert = localStorage.getItem('f35-invert') === '1'; } catch { t.invert = false; }
+  zone.addEventListener('pointerdown', (e) => {
+    if (zone.dataset.id) return;
+    zone.setPointerCapture(e.pointerId); zone.dataset.id = e.pointerId;
+    cx = e.clientX; cy = e.clientY;
+    pad.style.left = `${cx - 75}px`; pad.style.top = `${cy - 75}px`; pad.style.bottom = 'auto'; pad.classList.add('live');
+    move(e); e.preventDefault();
+  });
   const move = (e) => {
-    if (String(e.pointerId) !== pad.dataset.id) return;
-    const r = pad.getBoundingClientRect();
-    let x = (e.clientX - (r.left + r.width / 2)) / R, y = (e.clientY - (r.top + r.height / 2)) / R;
+    if (String(e.pointerId) !== zone.dataset.id) return;
+    let x = (e.clientX - cx) / R, y = (e.clientY - cy) / R;
     const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
     knob.style.transform = `translate(${x * R}px, ${y * R}px)`;
     const ex = (v) => Math.sign(v) * Math.abs(v) ** 1.5; // finer near the centre
-    t.stick = { roll: ex(x), pitch: ex(y) };
+    t.stick = { roll: ex(x), pitch: ex(y) * (t.invert ? -1 : 1) };
   };
-  const release = (e) => { if (String(e.pointerId) !== pad.dataset.id) return; pad.dataset.id = ''; t.stick = { roll: 0, pitch: 0 }; knob.style.transform = ''; setTimeout(() => { if (!pad.dataset.id) t.stick = null; }, 50); };
-  pad.addEventListener('pointermove', move); pad.addEventListener('pointerup', release); pad.addEventListener('pointercancel', release);
+  const release = (e) => {
+    if (String(e.pointerId) !== zone.dataset.id) return;
+    zone.dataset.id = ''; t.stick = { roll: 0, pitch: 0 }; knob.style.transform = '';
+    pad.style.left = ''; pad.style.top = ''; pad.style.bottom = ''; pad.classList.remove('live');
+    setTimeout(() => { if (!zone.dataset.id) t.stick = null; }, 50);
+  };
+  zone.addEventListener('pointermove', move); zone.addEventListener('pointerup', release); zone.addEventListener('pointercancel', release);
+  t.setInvert = (on) => { t.invert = on; try { localStorage.setItem('f35-invert', on ? '1' : '0'); } catch {} };
 
   // throttle: slide the handle up for more power; the top band is afterburner
   const thr = el('div', 'tthr', '<div class="tab">AB</div><div class="tfill"></div><div class="thandle"></div><span>THR</span>');
@@ -29,14 +43,22 @@ export function buildTouch(input, act) {
   const setThr = (e) => {
     if (String(e.pointerId) !== thr.dataset.id) return;
     const r = thr.getBoundingClientRect();
-    const v = Math.max(0, Math.min(1, 1 - (e.clientY - r.top - 14) / (r.height - 28)));
+    const f = Math.max(0, Math.min(1, 1 - (e.clientY - r.top - 14) / (r.height - 28)));
+    // a stop at full power: the slider holds at 92% for a stretch, so you only get afterburner when you mean it
+    const v = f < 0.8 ? f / 0.8 * 0.92 : f < 0.88 ? 0.92 : 0.92 + (f - 0.88) / 0.12 * 0.08;
     t.throttle = v; input.manualThrottle = true;
   };
   thr.addEventListener('pointerdown', (e) => { thr.setPointerCapture(e.pointerId); thr.dataset.id = e.pointerId; setThr(e); e.preventDefault(); });
   thr.addEventListener('pointermove', setThr);
   const thrUp = (e) => { if (String(e.pointerId) === thr.dataset.id) { thr.dataset.id = ''; t.throttle = null; } };
   thr.addEventListener('pointerup', thrUp); thr.addEventListener('pointercancel', thrUp);
-  t.showThrottle = (v) => { const b = `calc((100% - 28px) * ${v.toFixed(3)})`; handle.style.bottom = b; fill.style.height = `calc((100% - 28px) * ${v.toFixed(3)} + 14px)`; };
+  t.showThrottle = (v) => {
+    const f = v <= 0.92 ? v / 0.92 * 0.8 + (v >= 0.92 ? 0.04 : 0) : 0.88 + (v - 0.92) / 0.08 * 0.12;
+    const b = `calc((100% - 28px) * ${f.toFixed(3)})`; handle.style.bottom = b; fill.style.height = `calc((100% - 28px) * ${f.toFixed(3)} + 14px)`;
+    const label = v > 0.925 ? 'AB' : v >= 0.915 ? 'MAX' : `${Math.round(v / 0.92 * 100)}%`;
+    if (handle.textContent !== label) handle.textContent = label;
+    thr.classList.toggle('ab', v > 0.925);
+  };
 
   // hold buttons: rudder left/right and wheel brakes
   const hold = (cls, label, on, off) => {
@@ -59,6 +81,22 @@ export function buildTouch(input, act) {
   quick('tbl', [['menu', 'Menu'], ['gear', 'Gear'], ['camCycle', 'Camera'], ['tilt', 'Tilt']]);
   t.tiltBtn = document.querySelector('.tq[data-a="tilt"]');
   quick('tbr', [['flaps', 'Flaps'], ['parking', 'Park brake'], ['start', 'Engine']]);
+  // the button you need next glows
+  let hinted = null;
+  t.setHint = (a) => {
+    if (a === hinted) return; hinted = a;
+    document.querySelectorAll('.tq.hint').forEach((b) => b.classList.remove('hint'));
+    if (a) document.querySelector(`.tq[data-a="${a}"]`)?.classList.add('hint');
+  };
+  // a short guide the first time you fly
+  const guide = el('div', 'tguide', `
+    <div class="g gl"><b>Fly</b>Put your left thumb anywhere here and drag.<br>Down lifts the nose, sideways rolls.<br>On the runway it steers.</div>
+    <div class="g gr"><b>Throttle</b>Slide up for power.<br>It stops at MAX; push past for afterburner.<br>Hold BRAKE to stop.</div>
+    <div class="g gt"><b>Buttons</b>The one you need next glows.<br>Menu has missions and every switch.</div>
+    <button class="big">Got it</button>`);
+  guide.hidden = true;
+  guide.addEventListener('click', () => { guide.hidden = true; });
+  t.showGuide = () => { guide.hidden = false; };
 }
 
 // Tilt steering: the phone's tilt sensor becomes the stick. Tilt like a steering wheel to roll,

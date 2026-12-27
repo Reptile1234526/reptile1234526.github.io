@@ -1,0 +1,1645 @@
+{
+ "units": "mm, degrees, model axes: Z up, nose -Y, pilot's left +X",
+ "apply": "value minus rest",
+ "joints": [
+  {
+   "id": "canopy_open",
+   "type": "revolute",
+   "parts": [
+    "canopy",
+    "canopy_bow"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    0,
+    -85.51333,
+    5.75736
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "range": [
+    0,
+    56
+   ],
+   "rest": 0,
+   "positive": "opens"
+  },
+  {
+   "id": "slats",
+   "type": "revolute",
+   "parts": [
+    "slat_left",
+    "light_red"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    33.02,
+    8.04333,
+    0.42333
+   ],
+   "axis": [
+    0.839452,
+    0.543434,
+    0
+   ],
+   "range": [
+    0,
+    30
+   ],
+   "rest": 0,
+   "positive": "leading edge down"
+  },
+  {
+   "id": "slat_right_turn",
+   "type": "revolute",
+   "parts": [
+    "slat_right",
+    "light_green"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    -33.02,
+    8.04333,
+    0.42333
+   ],
+   "axis": [
+    0.839452,
+    -0.543434,
+    0
+   ],
+   "follows": "slats",
+   "ratio": 1,
+   "rest": 0
+  },
+  {
+   "id": "flap_left",
+   "type": "revolute",
+   "parts": [
+    "flaperon_left"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    30.48,
+    52.578,
+    0.42333
+   ],
+   "axis": [
+    -0.971375,
+    0.237552,
+    0
+   ],
+   "range": [
+    -25,
+    25
+   ],
+   "rest": 0,
+   "positive": "trailing edge down"
+  },
+  {
+   "id": "flap_right",
+   "type": "revolute",
+   "parts": [
+    "flaperon_right"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    -30.48,
+    52.578,
+    0.42333
+   ],
+   "axis": [
+    -0.971375,
+    -0.237552,
+    0
+   ],
+   "range": [
+    -25,
+    25
+   ],
+   "rest": 0,
+   "positive": "trailing edge down"
+  },
+  {
+   "id": "rudders",
+   "type": "revolute",
+   "parts": [
+    "rudder_left"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    21.68322,
+    79.20567,
+    7.15303
+   ],
+   "axis": [
+    -0.307917,
+    -0.43529,
+    -0.845996
+   ],
+   "range": [
+    -25,
+    25
+   ],
+   "rest": 0,
+   "positive": "left rudder turned outward; its trailing edge moves toward +X"
+  },
+  {
+   "id": "rudder_right_turn",
+   "type": "revolute",
+   "parts": [
+    "rudder_right"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    -21.68322,
+    79.20567,
+    7.15303
+   ],
+   "axis": [
+    -0.307917,
+    0.43529,
+    0.845996
+   ],
+   "range": [
+    -25,
+    25
+   ],
+   "rest": 0,
+   "positive": "right rudder turned outward; its trailing edge moves toward -X"
+  },
+  {
+   "id": "tail_left",
+   "type": "revolute",
+   "parts": [
+    "tailplane_left",
+    "tail_lines_left"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    17.145,
+    83.82,
+    0.67733
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "range": [
+    -25,
+    25
+   ],
+   "rest": 0,
+   "positive": "trailing edge down"
+  },
+  {
+   "id": "tail_right",
+   "type": "revolute",
+   "parts": [
+    "tailplane_right",
+    "tail_lines_right"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    -17.145,
+    83.82,
+    0.67733
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "range": [
+    -25,
+    25
+   ],
+   "rest": 0,
+   "positive": "trailing edge down"
+  },
+  {
+   "id": "stick_pitch",
+   "type": "revolute",
+   "parts": [
+    "stick_gimbal"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    -3.72528,
+    -68.49528,
+    3.95
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "range": [
+    -8,
+    8
+   ],
+   "rest": 0,
+   "positive": "stick top forward (worked out, check)"
+  },
+  {
+   "id": "stick_roll",
+   "type": "revolute",
+   "parts": [
+    "stick",
+    "glove_right",
+    "knuckles_right"
+   ],
+   "parent": "stick_pitch",
+   "pivot": [
+    -3.72528,
+    -68.49528,
+    3.95
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "range": [
+    -8,
+    8
+   ],
+   "rest": 0,
+   "positive": "stick top to the pilot's right"
+  },
+  {
+   "id": "throttle_slide",
+   "type": "prismatic",
+   "parts": [
+    "throttle",
+    "glove_left",
+    "knuckles_left"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    3.745,
+    -68.7,
+    3.8
+   ],
+   "axis": [
+    0,
+    0.999338,
+    -0.036376
+   ],
+   "range": [
+    0,
+    1
+   ],
+   "rest": 0,
+   "positive": "moves aft, toward the tail (worked out, check)"
+  },
+  {
+   "id": "pedals",
+   "type": "revolute",
+   "parts": [
+    "pedal_left"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    1.77806,
+    -76.53861,
+    1.52403
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "range": [
+    -6,
+    6
+   ],
+   "rest": 0,
+   "positive": "right pedal pushed forward, left pedal comes back (worked out from the pedal's shape)"
+  },
+  {
+   "id": "pedal_right_turn",
+   "type": "revolute",
+   "parts": [
+    "pedal_right"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    -1.77806,
+    -76.53861,
+    1.52403
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "follows": "pedals",
+   "ratio": -1,
+   "rest": 0
+  },
+  {
+   "id": "gear",
+   "type": "revolute",
+   "parts": [
+    "gear_left"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    27.82153,
+    35.34417,
+    -3.53903
+   ],
+   "axis": [
+    -0.736726,
+    -0.417196,
+    -0.532148
+   ],
+   "range": [
+    0,
+    121.57
+   ],
+   "rest": 0,
+   "positive": "0 is down, 121.57 is stowed"
+  },
+  {
+   "id": "gear_right_turn",
+   "type": "revolute",
+   "parts": [
+    "gear_right"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    -27.82153,
+    35.34417,
+    -3.53903
+   ],
+   "axis": [
+    0.736726,
+    -0.417196,
+    -0.532148
+   ],
+   "follows": "gear",
+   "ratio": -1,
+   "rest": 0
+  },
+  {
+   "id": "gear_nose_turn",
+   "type": "revolute",
+   "parts": [
+    "gear_nose"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    0,
+    -51.85833,
+    -7.40833
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "follows": "gear",
+   "ratio": 0.73284,
+   "rest": 0
+  },
+  {
+   "id": "shorten_left",
+   "type": "prismatic",
+   "parts": [
+    "piston_left"
+   ],
+   "parent": "gear",
+   "pivot": [
+    27.61653,
+    32.78444,
+    -13.19403
+   ],
+   "axis": [
+    0.020514,
+    0.256206,
+    0.966404
+   ],
+   "range": [
+    -0.8,
+    4.7
+   ],
+   "rest": 0,
+   "positive": "shock absorber shortens the leg; 0 rests on the ground, -0.8 hangs fully out in the air, 4.64 is folded into the well"
+  },
+  {
+   "id": "shorten_right",
+   "type": "prismatic",
+   "parts": [
+    "piston_right"
+   ],
+   "parent": "gear_right_turn",
+   "pivot": [
+    -27.61653,
+    32.78444,
+    -13.19403
+   ],
+   "axis": [
+    -0.020514,
+    0.256206,
+    0.966404
+   ],
+   "follows": "shorten_left",
+   "ratio": 1,
+   "rest": 0
+  },
+  {
+   "id": "torque_upper_left_turn",
+   "type": "revolute",
+   "parts": [
+    "torque_upper_left"
+   ],
+   "parent": "gear",
+   "pivot": [
+    27.6234,
+    33.95689,
+    -12.86896
+   ],
+   "axis": [
+    -0.999775,
+    0,
+    0.021222
+   ],
+   "follows": "shorten_left",
+   "ratio": -9.7731,
+   "ratio_unit": "degrees per mm",
+   "rest": 0,
+   "note": "upper scissor link; folds as the leg shortens"
+  },
+  {
+   "id": "torque_lower_left_turn",
+   "type": "revolute",
+   "parts": [
+    "torque_lower_left"
+   ],
+   "parent": "shorten_left",
+   "pivot": [
+    27.50604,
+    32.41791,
+    -18.40103
+   ],
+   "axis": [
+    -0.999775,
+    0,
+    0.021222
+   ],
+   "follows": "shorten_left",
+   "ratio": 11.036,
+   "ratio_unit": "degrees per mm",
+   "rest": 0
+  },
+  {
+   "id": "torque_upper_right_turn",
+   "type": "revolute",
+   "parts": [
+    "torque_upper_right"
+   ],
+   "parent": "gear_right_turn",
+   "pivot": [
+    -27.6234,
+    33.95689,
+    -12.86896
+   ],
+   "axis": [
+    0.999775,
+    0,
+    0.021222
+   ],
+   "follows": "shorten_left",
+   "ratio": 9.7731,
+   "ratio_unit": "degrees per mm",
+   "rest": 0
+  },
+  {
+   "id": "torque_lower_right_turn",
+   "type": "revolute",
+   "parts": [
+    "torque_lower_right"
+   ],
+   "parent": "shorten_right",
+   "pivot": [
+    -27.50604,
+    32.41791,
+    -18.40103
+   ],
+   "axis": [
+    0.999775,
+    0,
+    0.021222
+   ],
+   "follows": "shorten_left",
+   "ratio": -11.036,
+   "ratio_unit": "degrees per mm",
+   "rest": 0
+  },
+  {
+   "id": "roll_left",
+   "type": "spin",
+   "parts": [
+    "wheel_left"
+   ],
+   "parent": "shorten_left",
+   "pivot": [
+    30.14139,
+    30.48,
+    -21.88639
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "radius": 5.67
+  },
+  {
+   "id": "roll_right",
+   "type": "spin",
+   "parts": [
+    "wheel_right"
+   ],
+   "parent": "shorten_right",
+   "pivot": [
+    -30.14139,
+    30.48,
+    -21.88639
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "radius": 5.67
+  },
+  {
+   "id": "roll_nose",
+   "type": "spin",
+   "parts": [
+    "wheel_nose"
+   ],
+   "parent": "nose_compress",
+   "pivot": [
+    0,
+    -53.34,
+    -23.68556
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "radius": 3.87
+  },
+  {
+   "id": "gear_doors",
+   "type": "revolute",
+   "parts": [
+    "door_main_left"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    30.98806,
+    16.51,
+    -1.55319
+   ],
+   "axis": [
+    0,
+    -0.99989,
+    0.014818
+   ],
+   "range": [
+    0,
+    104.54
+   ],
+   "rest": 104.54,
+   "positive": "opens; 0 is shut"
+  },
+  {
+   "id": "door_main_right_turn",
+   "type": "revolute",
+   "parts": [
+    "door_main_right"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    -30.98806,
+    16.51,
+    -1.55319
+   ],
+   "axis": [
+    0,
+    -0.99989,
+    0.014818
+   ],
+   "follows": "gear_doors",
+   "ratio": -1,
+   "rest": -104.54
+  },
+  {
+   "id": "door_nose_left_turn",
+   "type": "revolute",
+   "parts": [
+    "door_nose_left"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    3.85236,
+    -77.89333,
+    -9.12917
+   ],
+   "axis": [
+    0,
+    -0.997816,
+    0.066057
+   ],
+   "follows": "gear_doors",
+   "ratio": 0.78823,
+   "rest": 82.4
+  },
+  {
+   "id": "door_nose_right_turn",
+   "type": "revolute",
+   "parts": [
+    "door_nose_right"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    -3.85236,
+    -77.89333,
+    -9.12917
+   ],
+   "axis": [
+    0,
+    -0.997816,
+    0.066057
+   ],
+   "follows": "gear_doors",
+   "ratio": -0.78823,
+   "rest": -82.4
+  },
+  {
+   "id": "refuel_doors",
+   "type": "revolute",
+   "parts": [
+    "refuel_door_left"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    3.175,
+    -5.92667,
+    12.21403
+   ],
+   "axis": [
+    0,
+    0.999632,
+    -0.027109
+   ],
+   "range": [
+    0,
+    150
+   ],
+   "rest": 0,
+   "positive": "opens"
+  },
+  {
+   "id": "refuel_door_right_turn",
+   "type": "revolute",
+   "parts": [
+    "refuel_door_right"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    -3.175,
+    -5.92667,
+    12.21403
+   ],
+   "axis": [
+    0,
+    0.999632,
+    -0.027109
+   ],
+   "follows": "refuel_doors",
+   "ratio": -1,
+   "rest": 0
+  },
+  {
+   "id": "belly_doors",
+   "type": "revolute",
+   "parts": [
+    "belly_door_outer_left"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    17.35667,
+    -23.28333,
+    -13.93154
+   ],
+   "axis": [
+    -0.034841,
+    -0.998767,
+    -0.035354
+   ],
+   "range": [
+    0,
+    95
+   ],
+   "rest": 0,
+   "positive": "opens"
+  },
+  {
+   "id": "belly_outer_right_turn",
+   "type": "revolute",
+   "parts": [
+    "belly_door_outer_right"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    -17.35667,
+    -23.28333,
+    -13.93154
+   ],
+   "axis": [
+    0.034841,
+    -0.998767,
+    -0.035354
+   ],
+   "follows": "belly_doors",
+   "ratio": -1,
+   "rest": 0
+  },
+  {
+   "id": "belly_inner_left_turn",
+   "type": "revolute",
+   "parts": [
+    "belly_door_inner_left"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    3.59833,
+    -21.16667,
+    -14.31678
+   ],
+   "axis": [
+    0.083737,
+    0.996475,
+    -0.004998
+   ],
+   "follows": "belly_doors",
+   "ratio": 0.92632,
+   "rest": 0
+  },
+  {
+   "id": "belly_inner_right_turn",
+   "type": "revolute",
+   "parts": [
+    "belly_door_inner_right"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    -3.59833,
+    -21.16667,
+    -14.31678
+   ],
+   "axis": [
+    -0.083737,
+    0.996475,
+    -0.004998
+   ],
+   "follows": "belly_doors",
+   "ratio": -0.92632,
+   "rest": 0
+  },
+  {
+   "id": "shoulder_door_open",
+   "type": "revolute",
+   "parts": [
+    "shoulder_door"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    17.80819,
+    -24.765,
+    5.69481
+   ],
+   "axis": [
+    -0.036813,
+    -0.99829,
+    -0.045407
+   ],
+   "range": [
+    0,
+    100
+   ],
+   "rest": 0,
+   "positive": "opens"
+  },
+  {
+   "id": "ladder_hatch",
+   "type": "revolute",
+   "parts": [
+    "ladder_door"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    7.73861,
+    -64.38903,
+    -6.38986
+   ],
+   "axis": [
+    -0.392304,
+    0,
+    -0.919836
+   ],
+   "range": [
+    0,
+    105
+   ],
+   "rest": 0,
+   "positive": "opens"
+  },
+  {
+   "id": "ladder_swing",
+   "type": "revolute",
+   "parts": [
+    "ladder_1"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    6.77333,
+    -60.45194,
+    -0.50806
+   ],
+   "axis": [
+    -0.167172,
+    -0.981843,
+    -0.089658
+   ],
+   "range": [
+    0,
+    19.26
+   ],
+   "rest": 0,
+   "positive": "swings out"
+  },
+  {
+   "id": "ladder_slide",
+   "type": "prismatic",
+   "parts": [
+    "ladder_2"
+   ],
+   "parent": "ladder_swing",
+   "pivot": [
+    6.77333,
+    -60.45194,
+    -0.50806
+   ],
+   "axis": [
+    -0.121907,
+    0.110824,
+    -0.986335
+   ],
+   "range": [
+    0,
+    5.03
+   ],
+   "rest": 0,
+   "positive": "draws the ladder down"
+  },
+  {
+   "id": "ladder_slide_3",
+   "type": "prismatic",
+   "parts": [
+    "ladder_3"
+   ],
+   "parent": "ladder_slide",
+   "axis": "same as ladder_slide (check)",
+   "follows": "ladder_slide",
+   "ratio": 1,
+   "rest": 0
+  },
+  {
+   "id": "ladder_slide_4",
+   "type": "prismatic",
+   "parts": [
+    "ladder_4"
+   ],
+   "parent": "ladder_slide_3",
+   "axis": "same as ladder_slide (check)",
+   "follows": "ladder_slide",
+   "ratio": 1,
+   "rest": 0
+  },
+  {
+   "id": "ladder_slide_5",
+   "type": "prismatic",
+   "parts": [
+    "ladder_5"
+   ],
+   "parent": "ladder_slide_4",
+   "axis": "same as ladder_slide (check)",
+   "follows": "ladder_slide",
+   "ratio": 1,
+   "rest": 0
+  },
+  {
+   "id": "hook_doors",
+   "type": "revolute",
+   "parts": [
+    "hook_door_left"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    0.9,
+    65.5,
+    -13.06
+   ],
+   "axis": [
+    0,
+    -0.9653,
+    -0.2611
+   ],
+   "range": [
+    0,
+    90
+   ],
+   "rest": 0,
+   "positive": "opens; the door hangs down beside the bay"
+  },
+  {
+   "id": "hook_door_right_turn",
+   "type": "revolute",
+   "parts": [
+    "hook_door_right"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    -0.9,
+    65.5,
+    -13.06
+   ],
+   "axis": [
+    0,
+    -0.9653,
+    -0.2611
+   ],
+   "follows": "hook_doors",
+   "ratio": -1,
+   "rest": 0
+  },
+  {
+   "id": "hook",
+   "type": "revolute",
+   "parts": [
+    "tail_hook"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    0,
+    56.6477,
+    -14.4185
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "range": [
+    0,
+    61.5
+   ],
+   "rest": 0,
+   "positive": "lowers; 0 is stowed, 61.5 rests on the runway with the gear down. Open hook_doors first, or the hook hits them"
+  },
+  {
+   "id": "head_turn",
+   "type": "revolute",
+   "parts": [
+    "pilot_neck"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    0,
+    -62.1,
+    8.6
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "range": [
+    -60,
+    60
+   ],
+   "rest": 0,
+   "positive": "looks left, toward +X"
+  },
+  {
+   "id": "head_tilt",
+   "type": "revolute",
+   "parts": [
+    "pilot_helmet",
+    "helmet_mask",
+    "helmet_trim",
+    "helmet_lens",
+    "helmet_hose",
+    "helmet_metal"
+   ],
+   "parent": "head_turn",
+   "pivot": [
+    0,
+    -62.14,
+    10.3
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "range": [
+    -10,
+    10
+   ],
+   "rest": 0,
+   "positive": "looks up"
+  },
+  {
+   "id": "visor",
+   "type": "revolute",
+   "parts": [
+    "helmet_visor"
+   ],
+   "parent": "head_tilt",
+   "pivot": [
+    0,
+    -62.5,
+    11.9
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "range": [
+    0,
+    55
+   ],
+   "rest": 0,
+   "positive": "lifts the visor up over the helmet; 0 is down over the eyes"
+  },
+  {
+   "id": "nose_steer",
+   "type": "revolute",
+   "parts": [
+    "gear_nose_steer"
+   ],
+   "parent": "gear_nose_turn",
+   "pivot": [
+    0,
+    -52.31889,
+    -12.46736
+   ],
+   "axis": [
+    0,
+    0.090656,
+    0.995882
+   ],
+   "range": [
+    -60,
+    60
+   ],
+   "rest": 0,
+   "positive": "nose wheel turns left, toward +X"
+  },
+  {
+   "id": "nose_compress",
+   "type": "prismatic",
+   "parts": [
+    "nose_piston"
+   ],
+   "parent": "nose_steer",
+   "pivot": [
+    0,
+    -52.41472,
+    -13.52139
+   ],
+   "axis": [
+    0,
+    0.090656,
+    0.995882
+   ],
+   "range": [
+    -0.7,
+    0.7
+   ],
+   "rest": 0,
+   "positive": "nose shock absorber pushes the piston up into the collar; 0 rests on the ground, -0.6 hangs out in the air"
+  },
+  {
+   "id": "nose_link_upper_turn",
+   "type": "revolute",
+   "parts": [
+    "nose_link_upper"
+   ],
+   "parent": "nose_steer",
+   "pivot": [
+    0,
+    -51.88764,
+    -13.31056
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "follows": "nose_compress",
+   "ratio": 17.675,
+   "ratio_unit": "degrees per mm",
+   "rest": 0,
+   "note": "upper nose scissor link"
+  },
+  {
+   "id": "nose_link_lower_turn",
+   "type": "revolute",
+   "parts": [
+    "nose_link_lower"
+   ],
+   "parent": "nose_compress",
+   "pivot": [
+    0,
+    -52.55583,
+    -18.79125
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "follows": "nose_compress",
+   "ratio": -15.726,
+   "ratio_unit": "degrees per mm",
+   "rest": 0,
+   "note": "lower nose scissor link"
+  },
+  {
+   "id": "speed_dial",
+   "type": "revolute",
+   "parts": [
+    "gauge_speed"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    0.88056,
+    -72.28228,
+    4.60601
+   ],
+   "axis": [
+    0,
+    -0.947492,
+    -0.319779
+   ],
+   "range": [
+    0,
+    270
+   ],
+   "rest": 0,
+   "positive": "needle turns clockwise as speed rises"
+  },
+  {
+   "id": "bank_dial",
+   "type": "revolute",
+   "parts": [
+    "gauge_bank"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    2.64583,
+    -72.28228,
+    4.60601
+   ],
+   "axis": [
+    0,
+    0.947492,
+    0.319779
+   ],
+   "range": [
+    -60,
+    60
+   ],
+   "rest": 0,
+   "positive": "jet banks right; the pointer turns counterclockwise"
+  },
+  {
+   "id": "thrust_bar",
+   "type": "prismatic",
+   "parts": [
+    "gauge_thrust"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    2.52417,
+    -71.92582,
+    3.54982
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "range": [
+    0,
+    0.64
+   ],
+   "rest": 0,
+   "positive": "marker slides right, as the pilot sees it, as thrust rises"
+  },
+  {
+   "id": "fuel_bar",
+   "type": "prismatic",
+   "parts": [
+    "gauge_fuel"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    1.64222,
+    -71.92582,
+    3.54982
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "range": [
+    0,
+    0.64
+   ],
+   "rest": 0.64,
+   "positive": "marker slides right, as the pilot sees it, as fuel rises; 0.64 is full"
+  },
+  {
+   "id": "nozzle_open",
+   "type": "revolute",
+   "parts": [
+    "nozzle_petal_0"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    0,
+    78.07667,
+    -9.16167
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "range": [
+    -2,
+    6
+   ],
+   "rest": 0,
+   "positive": "petal swings out, widening the exhaust"
+  },
+  {
+   "id": "nozzle_petal_1_turn",
+   "type": "revolute",
+   "parts": [
+    "nozzle_petal_1"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    -3.38202,
+    78.07667,
+    -8.4428
+   ],
+   "axis": [
+    -0.913545,
+    0,
+    0.406737
+   ],
+   "follows": "nozzle_open",
+   "ratio": 1,
+   "rest": 0
+  },
+  {
+   "id": "nozzle_petal_2_turn",
+   "type": "revolute",
+   "parts": [
+    "nozzle_petal_2"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    -6.17925,
+    78.07667,
+    -6.41049
+   ],
+   "axis": [
+    -0.669131,
+    0,
+    0.743145
+   ],
+   "follows": "nozzle_open",
+   "ratio": 1,
+   "rest": 0
+  },
+  {
+   "id": "nozzle_petal_3_turn",
+   "type": "revolute",
+   "parts": [
+    "nozzle_petal_3"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    -7.90803,
+    78.07667,
+    -3.41615
+   ],
+   "axis": [
+    -0.309017,
+    0,
+    0.951057
+   ],
+   "follows": "nozzle_open",
+   "ratio": 1,
+   "rest": 0
+  },
+  {
+   "id": "nozzle_petal_4_turn",
+   "type": "revolute",
+   "parts": [
+    "nozzle_petal_4"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    -8.26945,
+    78.07667,
+    0.02248
+   ],
+   "axis": [
+    0.104528,
+    0,
+    0.994522
+   ],
+   "follows": "nozzle_open",
+   "ratio": 1,
+   "rest": 0
+  },
+  {
+   "id": "nozzle_petal_5_turn",
+   "type": "revolute",
+   "parts": [
+    "nozzle_petal_5"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    -7.201,
+    78.07667,
+    3.31083
+   ],
+   "axis": [
+    0.5,
+    0,
+    0.866025
+   ],
+   "follows": "nozzle_open",
+   "ratio": 1,
+   "rest": 0
+  },
+  {
+   "id": "nozzle_petal_6_turn",
+   "type": "revolute",
+   "parts": [
+    "nozzle_petal_6"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    -4.88743,
+    78.07667,
+    5.88031
+   ],
+   "axis": [
+    0.809017,
+    0,
+    0.587785
+   ],
+   "follows": "nozzle_open",
+   "ratio": 1,
+   "rest": 0
+  },
+  {
+   "id": "nozzle_petal_7_turn",
+   "type": "revolute",
+   "parts": [
+    "nozzle_petal_7"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    -1.72879,
+    78.07667,
+    7.28663
+   ],
+   "axis": [
+    0.978148,
+    0,
+    0.207912
+   ],
+   "follows": "nozzle_open",
+   "ratio": 1,
+   "rest": 0
+  },
+  {
+   "id": "nozzle_petal_8_turn",
+   "type": "revolute",
+   "parts": [
+    "nozzle_petal_8"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    1.72879,
+    78.07667,
+    7.28663
+   ],
+   "axis": [
+    0.978148,
+    0,
+    -0.207912
+   ],
+   "follows": "nozzle_open",
+   "ratio": 1,
+   "rest": 0
+  },
+  {
+   "id": "nozzle_petal_9_turn",
+   "type": "revolute",
+   "parts": [
+    "nozzle_petal_9"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    4.88743,
+    78.07667,
+    5.88031
+   ],
+   "axis": [
+    0.809017,
+    0,
+    -0.587785
+   ],
+   "follows": "nozzle_open",
+   "ratio": 1,
+   "rest": 0
+  },
+  {
+   "id": "nozzle_petal_10_turn",
+   "type": "revolute",
+   "parts": [
+    "nozzle_petal_10"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    7.201,
+    78.07667,
+    3.31083
+   ],
+   "axis": [
+    0.5,
+    0,
+    -0.866025
+   ],
+   "follows": "nozzle_open",
+   "ratio": 1,
+   "rest": 0
+  },
+  {
+   "id": "nozzle_petal_11_turn",
+   "type": "revolute",
+   "parts": [
+    "nozzle_petal_11"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    8.26945,
+    78.07667,
+    0.02248
+   ],
+   "axis": [
+    0.104528,
+    0,
+    -0.994522
+   ],
+   "follows": "nozzle_open",
+   "ratio": 1,
+   "rest": 0
+  },
+  {
+   "id": "nozzle_petal_12_turn",
+   "type": "revolute",
+   "parts": [
+    "nozzle_petal_12"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    7.90803,
+    78.07667,
+    -3.41615
+   ],
+   "axis": [
+    -0.309017,
+    0,
+    -0.951057
+   ],
+   "follows": "nozzle_open",
+   "ratio": 1,
+   "rest": 0
+  },
+  {
+   "id": "nozzle_petal_13_turn",
+   "type": "revolute",
+   "parts": [
+    "nozzle_petal_13"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    6.17925,
+    78.07667,
+    -6.41049
+   ],
+   "axis": [
+    -0.669131,
+    0,
+    -0.743145
+   ],
+   "follows": "nozzle_open",
+   "ratio": 1,
+   "rest": 0
+  },
+  {
+   "id": "nozzle_petal_14_turn",
+   "type": "revolute",
+   "parts": [
+    "nozzle_petal_14"
+   ],
+   "parent": "airframe",
+   "pivot": [
+    3.38202,
+    78.07667,
+    -8.4428
+   ],
+   "axis": [
+    -0.913545,
+    0,
+    -0.406737
+   ],
+   "follows": "nozzle_open",
+   "ratio": 1,
+   "rest": 0
+  }
+ ],
+ "poses": {
+  "landing_flaps": {
+   "slats": 25,
+   "flap_left": 20,
+   "flap_right": 20
+  },
+  "rolling_left": {
+   "gear": 121.57,
+   "gear_doors": 0,
+   "shorten_left": 4.64,
+   "flap_left": -20,
+   "flap_right": 20,
+   "tail_left": -8,
+   "tail_right": 8,
+   "stick_roll": -8
+  },
+  "gear_up": {
+   "gear": 121.57,
+   "gear_doors": 0,
+   "shorten_left": 4.64
+  },
+  "refuelling": {
+   "gear": 121.57,
+   "gear_doors": 0,
+   "shorten_left": 4.64,
+   "refuel_doors": 150
+  },
+  "boarding": {
+   "canopy_open": 45,
+   "ladder_hatch": 105,
+   "ladder_swing": 19.26,
+   "ladder_slide": 5.02917
+  },
+  "hook_down": {
+   "hook_doors": 90,
+   "hook": 61.5
+  }
+ }
+}

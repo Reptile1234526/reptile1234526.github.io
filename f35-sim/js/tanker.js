@@ -1,6 +1,8 @@
 // A generic refueling tanker (my own simple design) flying a racetrack over the airfield,
 // with a boom that reaches down to the jet's open refuel door and pumps fuel.
 import * as THREE from 'three';
+import { glowTex as softGlow } from './tex.js';
+const glowTex = () => softGlow(64, 0.3, 0.5);
 
 const V3 = THREE.Vector3;
 const R = 6000, L = 20000, ALT = 2200, SPEED = 150; // racetrack: 6 km turns, 40 km straight legs (about 4.5 minutes each), about 7,200 ft and 290 knots
@@ -33,11 +35,6 @@ function segDist(p1, q1, p2, q2) {
   return p1.clone().addScaledVector(d1, s).distanceTo(p2.clone().addScaledVector(d2, t));
 }
 
-function glowTex() {
-  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
-  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c);
-}
 
 export class Tanker {
   constructor(scene) {

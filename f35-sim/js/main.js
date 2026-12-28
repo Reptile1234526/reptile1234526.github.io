@@ -10,6 +10,7 @@ import { Rig } from './rig.js';
 import { Input } from './input.js';
 import { isTouch, buildTouch, Tilt } from './touch.js';
 import { MouseAim } from './mouseaim.js';
+import { makeTex } from './tex.js';
 import { Hud } from './hud.js';
 import { EngineSound } from './audio.js';
 import { Tanker } from './tanker.js';
@@ -51,11 +52,11 @@ const GLOW = { day: 1, sunset: 1.7, night: 3 };
 
 // exhaust flame: a soft glowing cone behind the nozzle
 function flameTex() {
-  const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d');
-  const gr = g.createLinearGradient(0, 256, 0, 0); // bright at the nozzle end
-  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.15, 'rgba(255,200,120,0.95)'); gr.addColorStop(0.5, 'rgba(255,110,40,0.5)'); gr.addColorStop(1, 'rgba(120,60,200,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 64, 256);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  // bright white at the nozzle, through orange, fading out at the tail
+  const stops = [[0, [255, 255, 255], 1], [0.15, [255, 200, 120], 0.95], [0.5, [255, 110, 40], 0.5], [1, [120, 60, 200], 0]];
+  const at = (t) => { let i = 0; while (i < stops.length - 2 && t > stops[i + 1][0]) i++; const [t0, c0, a0] = stops[i], [t1, c1, a1] = stops[i + 1]; const f = (t - t0) / (t1 - t0); return [c0.map((c, k) => Math.round(c + (c1[k] - c) * f)), a0 + (a1 - a0) * f]; };
+  // bright end at v = 0, as the canvas version had it
+  return makeTex(16, 128, (u, v) => at(v)[1], (u, v) => at(v)[0]);
 }
 const flameMat = new THREE.MeshBasicMaterial({ map: flameTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
 const flameGeo = new THREE.ConeGeometry(0.5, 1, 24, 1, true); flameGeo.translate(0, 0.5, 0); flameGeo.rotateX(-Math.PI / 2); // wide end at the nozzle, tip toward the tail (-Z)

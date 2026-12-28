@@ -1,6 +1,7 @@
 // The world around the jet: sky, ground, runway, airfield buildings, trees, hills and clouds.
 // World axes: Y up, metres. The runway runs along Z, centred on the origin.
 import * as THREE from 'three';
+import { makeTex } from './tex.js';
 
 export const RUNWAY = { length: 3000, width: 45, start: -1500 };
 
@@ -82,14 +83,13 @@ function skyDome() {
 }
 
 function cloudTex() {
-  return canvasTex(256, 256, (g, w, h) => {
-    const r = rand(11);
-    for (let i = 0; i < 26; i++) {
-      const x = w * (0.25 + r() * 0.5), y = h * (0.35 + r() * 0.3), rad = 30 + r() * 50;
-      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
-      gr.addColorStop(0, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-      g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
-    }
+  // the same soft puffs as before, worked out pixel by pixel so the colour stays pure white
+  const r = rand(11), puffs = [];
+  for (let i = 0; i < 26; i++) puffs.push([0.25 + r() * 0.5, 0.35 + r() * 0.3, (30 + r() * 50) / 256]);
+  return makeTex(256, 256, (u, v) => {
+    let a = 0; // stacking see-through layers: each puff covers part of what's left
+    for (const [x, y, rad] of puffs) { const d = Math.hypot(u - x, v - y) / rad; if (d < 1) a += (1 - a) * 0.55 * (1 - d); }
+    return a;
   });
 }
 

@@ -2,6 +2,7 @@
 // The joint table is in model millimetres (Z up, nose -Y, pilot's left +X).
 // The sim works in real-size metres with Y up and the nose toward +Z, so a model point (x, y, z) becomes (x, z, -y) * 0.072.
 import * as THREE from 'three';
+import { glowTex } from './tex.js';
 
 export const SCALE = 0.072; // metres of real jet per model millimetre (1:72)
 export const toSim = (p) => new THREE.Vector3(p[0], p[2], -p[1]).multiplyScalar(SCALE);
@@ -101,10 +102,7 @@ export class Rig {
     };
     glow('light_red', '#ff2a1a'); glow('light_green', '#2bff6a'); glow('light_tail', '#ffffff'); glow('landing_light', '#ffffff'); glow('lights', '#c8ff3c');
     // soft glow sprites at each lens, so the lights show from a distance and at night
-    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
-    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-    const tex = new THREE.CanvasTexture(c);
+    const tex = glowTex(64, 0.25, 0.55);
     this.glows = {}; this.glowScale = 1;
     this.root.updateMatrixWorld(true);
     const sprite = (name, color, split) => {

@@ -11,6 +11,7 @@ import { Input } from './input.js';
 import { isTouch, buildTouch, Tilt } from './touch.js';
 import { MouseAim } from './mouseaim.js';
 import { makeTex } from './tex.js';
+import { Bandits } from './bandits.js';
 import { Hud } from './hud.js';
 import { EngineSound } from './audio.js';
 import { Tanker } from './tanker.js';
@@ -47,6 +48,7 @@ const jetRoot = new THREE.Group(); scene.add(jetRoot);
 let rig = null, table = null, head = null;
 const tanker = new Tanker(scene);
 const cables = new Cables(scene);
+const bandits = new Bandits(scene);
 let recLocal = new THREE.Vector3(0, 1.0, 2.5), hookTipLocal = null; // refuel spot (jet axes) and the hook shoe (hook's own axes)
 const GLOW = { day: 1, sunset: 1.7, night: 3 };
 
@@ -142,6 +144,10 @@ function act(a) {
       jet.reset(false); resetRig(false); cables.reset(jet);
       jet.pos.set(0, 270, -6500); jet.vel.set(0, -3.9, 75); jet.prevVhat.copy(jet.vel).normalize(); jet.gearPos = 1; jet.flaps = 1; jet.flapsTarget = 1; jet.engine.rpm = 0.45; input.c.throttle = 0.3;
       say('On final for runway 36. Press H to lower the hook, then land before the yellow markers'); msgUntil = performance.now() + 6000; break;
+    case 'interceptMission':
+      jet.reset(false); resetRig(true); cables.reset(jet); input.c.throttle = 0.75; jet.engine.rpm = 0.8; setAuto(false);
+      bandits.start(jet, 3);
+      say('Three bandits ahead. Get behind each one and keep it in front of your nose for 3 seconds to tag it'); msgUntil = performance.now() + 6000; break;
     case 'cam1': camMode = 'chase'; break; case 'cam2': camMode = 'cockpit'; break; case 'cam3': camMode = 'orbit'; break; case 'cam4': camMode = 'tower'; break;
     case 'pause': togglePause(); break;
     case 'menu': setMenu(!menuOpen); break;
@@ -152,7 +158,8 @@ function act(a) {
     default: if (rig) { const r = rig.toggle(a, jet); if (r) say(r); }
   }
   updateButtons();
-  if (maim && ['reset', 'air', 'refuelMission', 'cableMission'].includes(a)) maim.reset(jet);
+  if (maim && ['reset', 'air', 'refuelMission', 'cableMission', 'interceptMission'].includes(a)) maim.reset(jet);
+  if (['reset', 'air', 'refuelMission', 'cableMission'].includes(a)) bandits.clear();
 }
 
 function setAuto(on) {
@@ -191,7 +198,7 @@ if (TOUCH) BUTTONS.unshift(['invertPitch', 'Invert pitch', '']);
 else BUTTONS.unshift(['mouseAim', 'Mouse aim', '8']);
 $('buttons').innerHTML = BUTTONS.map(([a, t, k]) => `<button data-a="${a}"><span>${t}</span><kbd>${k}</kbd></button>`).join('');
 $('times').innerHTML = [['tday', 'Day'], ['tsunset', 'Sunset'], ['tnight', 'Night']].map(([a, t]) => `<button data-a="${a}">${t}</button>`).join('');
-$('missions').innerHTML = [['refuelMission', 'Refuel from tanker', '5'], ['autoThrottle', 'Speed match', '7'], ['cableMission', 'Cable-catch landing', '6'], ['reset', 'Runway start', 'R'], ['air', 'Air start', 'T']].map(([a, t, k]) => `<button data-a="${a}"><span>${t}</span><kbd>${k}</kbd></button>`).join('');
+$('missions').innerHTML = [['refuelMission', 'Refuel from tanker', '5'], ['autoThrottle', 'Speed match', '7'], ['cableMission', 'Cable-catch landing', '6'], ['interceptMission', 'Intercept bandits', '9'], ['reset', 'Runway start', 'R'], ['air', 'Air start', 'T']].map(([a, t, k]) => `<button data-a="${a}"><span>${t}</span><kbd>${k}</kbd></button>`).join('');
 $('cams').innerHTML = [['cam1', 'Chase'], ['cam2', 'Cockpit'], ['cam3', 'Orbit'], ['cam4', 'Tower']].map(([a, t], i) => `<button data-a="${a}">${t}<kbd>${i + 1}</kbd></button>`).join('');
 document.addEventListener('click', (e) => { const b = e.target.closest('button[data-a]'); if (b) { act(b.dataset.a); b.blur(); if (menuOpen && b.closest('#missions,#cams,#times') && b.dataset.a !== 'autoThrottle') setMenu(false); } });
 function updateButtons() {
@@ -289,7 +296,8 @@ function frame(now) {
       event = cables.update(dt, jet, tip, hookOut && rig.get('hook') > 30) || event;
     }
   }
-  if (event) say(event);
+  event = bandits.update(dt, jet) || event;
+  if (event) say(event, 4000);
   // flame: short and blue at high dry power, long and orange in afterburner
   const e = jet.engine, dry = Math.max(0, (e.rpm - 0.75) / 0.25);
   flame.visible = e.running && (e.ab || dry > 0.05);
@@ -297,6 +305,7 @@ function frame(now) {
   placeCamera(dt || 1 / 60);
   sound.update(e.rpm, e.ab, sound.muted || paused || !started, camMode === 'cockpit');
   hud.throttle = c.throttle; hud.auto = auto.on;
+  hud.targets = bandits.marks();
   hud.marks = maim?.on ? { aim: jet.pos.clone().addScaledVector(maim.aim, 3000), nose: jet.pos.clone().addScaledVector(jet.axes().fwd, 3000), ground: maim.ground } : null;
   if (input.touch) {
     const t = input.touch, e = jet.engine;
@@ -305,7 +314,7 @@ function frame(now) {
       : !jet.onGround && jet.pos.y > 120 && jet.gearPos > 0.99 && jet.ias > 90 ? 'gear' : null);
   }
   let m = performance.now() < msgUntil ? msg : '';
-  if (!m && started && !jet.crashed) m = tanker.guideText();
+  if (!m && started && !jet.crashed) m = bandits.guide(jet) || tanker.guideText();
   if (jet.tailStrike && jet.time - jet.tailStrike < 2) m = 'Tail strike! Lower the nose a little';
   if (started && !m && !jet.engine.running && jet.engine.starting <= 0 && !jet.crashed) m = TOUCH ? 'Tap Engine to start it' : 'Press I to start the engine';
   else if (started && !m && jet.engine.running && jet.parkingBrake && jet.onGround) m = 'Press P to let off the parking brake, then hold Shift for throttle';

@@ -23,6 +23,7 @@ export const KEYS = [
   ['1 2 3 4', 'Chase, cockpit, orbit and tower cameras'],
   ['5', 'Start behind the tanker to refuel'],
   ['6', 'Start on final for a cable-catch landing'],
+  ['9', 'Intercept: chase three red bandits and tag each one from behind'],
   ['X', 'Day, sunset or night'],
   ['Mouse drag', 'With mouse aim off: look around (turns the pilot\'s head in the cockpit)'],
   ['R', 'Start over on the runway'],
@@ -32,7 +33,7 @@ export const KEYS = [
 
 const ACTIONS = { KeyG: 'gear', KeyF: 'flaps', KeyV: 'airbrake', KeyC: 'canopy', KeyK: 'ladder', KeyH: 'hook', KeyL: 'nav', KeyO: 'formation', KeyN: 'landing',
   KeyU: 'refuel', KeyJ: 'belly', KeyY: 'shoulder', KeyM: 'visor', KeyI: 'start', KeyP: 'parking', KeyR: 'reset', KeyT: 'air',
-  KeyX: 'time', Digit7: 'autoThrottle', Digit8: 'mouseAim', Digit5: 'refuelMission', Digit6: 'cableMission', Digit1: 'cam1', Digit2: 'cam2', Digit3: 'cam3', Digit4: 'cam4', Escape: 'pause' };
+  KeyX: 'time', Digit7: 'autoThrottle', Digit8: 'mouseAim', Digit9: 'interceptMission', Digit5: 'refuelMission', Digit6: 'cableMission', Digit1: 'cam1', Digit2: 'cam2', Digit3: 'cam3', Digit4: 'cam4', Escape: 'pause' };
 
 export class Input {
   constructor(el, onAction) {

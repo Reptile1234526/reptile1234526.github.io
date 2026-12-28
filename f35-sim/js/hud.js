@@ -74,6 +74,27 @@ export class Hud {
     const vs = jet.vel.y * 196.85;
     g.textAlign = 'right'; g.fillText(`${vs >= 0 ? '+' : ''}${Math.round(vs / 10) * 10} ft/min`, cx + 326, cy + 62);
 
+    // bandits: a red box on each, with its distance and a ring that fills while you're tagging it
+    if (this.targets?.length) {
+      for (const t of this.targets) {
+        const v = t.pos.clone().project(camera);
+        g.save(); g.strokeStyle = t.hot ? '#ffd23f' : '#ff5a4f'; g.fillStyle = g.strokeStyle; g.lineWidth = 2;
+        g.font = '600 12px ui-monospace, Menlo, monospace'; g.textAlign = 'center';
+        if (v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1) {
+          const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h, r = 14;
+          g.strokeRect(x - r, y - r, 2 * r, 2 * r);
+          if (t.tag > 0) { g.beginPath(); g.arc(x, y, r + 6, -Math.PI / 2, -Math.PI / 2 + t.tag * Math.PI * 2); g.stroke(); }
+          g.fillText(t.dist < 10000 ? `${Math.round(t.dist)} m` : `${(t.dist / 1000).toFixed(0)} km`, x, y + r + 14);
+        } else {
+          // off screen: an arrow at the edge pointing toward it
+          let dx = v.x, dy = v.y; if (v.z > 1) { dx = -dx; dy = -dy; }
+          const a = Math.atan2(-dy, dx), ex = cx + Math.cos(a) * (Math.min(w, h) * 0.42), ey = cy + Math.sin(a) * (Math.min(w, h) * 0.42);
+          g.translate(ex, ey); g.rotate(a); g.beginPath(); g.moveTo(12, 0); g.lineTo(-6, -8); g.lineTo(-6, 8); g.closePath(); g.fill();
+        }
+        g.restore();
+      }
+    }
+
     // mouse aim: a circle where you're aiming and a cross where the nose points
     if (this.marks) {
       const proj = (p) => { const v = p.clone().project(camera); return v.z < 1 && Math.abs(v.x) < 1.2 && Math.abs(v.y) < 1.2 ? { x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h } : null; };

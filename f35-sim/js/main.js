@@ -9,6 +9,7 @@ import { Jet } from './flight.js';
 import { Rig } from './rig.js';
 import { Input } from './input.js';
 import { isTouch, buildTouch, Tilt } from './touch.js';
+import { MouseAim } from './mouseaim.js';
 import { Hud } from './hud.js';
 import { EngineSound } from './audio.js';
 import { Tanker } from './tanker.js';
@@ -117,6 +118,8 @@ const say = (t, ms = 2600) => { msg = t; msgUntil = performance.now() + ms; };
 const sound = new EngineSound();
 const input = new Input($('view'), (a) => act(a));
 if (TOUCH) buildTouch(input, (a) => act(a));
+// computer: mouse aim is on to start with; 8 turns it off and on
+const maim = TOUCH ? null : new MouseAim($('view'), (t, ms) => say(t, ms));
 const tilt = TOUCH ? new Tilt(input.touch, (t, ms) => say(t, ms)) : null;
 
 function act(a) {
@@ -142,11 +145,13 @@ function act(a) {
     case 'pause': togglePause(); break;
     case 'menu': setMenu(!menuOpen); break;
     case 'tilt': tilt?.toggle(); break;
+    case 'mouseAim': if (maim) { maim.set(!maim.on, jet); input.mouseAim = maim.on; say(maim.on ? 'Mouse aim on: point where you want to fly. Click the view to lock the mouse' : 'Mouse aim off: fly with the keys'); } break;
     case 'invertPitch': if (input.touch) { input.touch.setInvert(!input.touch.invert); say(input.touch.invert ? 'Pitch inverted: drag up to lift the nose' : 'Pitch normal: drag down to lift the nose'); } break;
     case 'camCycle': camMode = { chase: 'cockpit', cockpit: 'orbit', orbit: 'tower', tower: 'chase' }[camMode]; say({ chase: 'Chase camera', cockpit: 'Cockpit camera', orbit: 'Orbit camera (drag to look)', tower: 'Tower camera' }[camMode]); break;
     default: if (rig) { const r = rig.toggle(a, jet); if (r) say(r); }
   }
   updateButtons();
+  if (maim && ['reset', 'air', 'refuelMission', 'cableMission'].includes(a)) maim.reset(jet);
 }
 
 function setAuto(on) {
@@ -182,6 +187,7 @@ const BUTTONS = [
   ['landing', 'Landing light', 'N'], ['refuel', 'Refuel door', 'U'], ['belly', 'Belly doors', 'J'], ['shoulder', 'Shoulder door', 'Y'], ['visor', 'Visor', 'M'],
 ];
 if (TOUCH) BUTTONS.unshift(['invertPitch', 'Invert pitch', '']);
+else BUTTONS.unshift(['mouseAim', 'Mouse aim', '8']);
 $('buttons').innerHTML = BUTTONS.map(([a, t, k]) => `<button data-a="${a}"><span>${t}</span><kbd>${k}</kbd></button>`).join('');
 $('times').innerHTML = [['tday', 'Day'], ['tsunset', 'Sunset'], ['tnight', 'Night']].map(([a, t]) => `<button data-a="${a}">${t}</button>`).join('');
 $('missions').innerHTML = [['refuelMission', 'Refuel from tanker', '5'], ['autoThrottle', 'Speed match', '7'], ['cableMission', 'Cable-catch landing', '6'], ['reset', 'Runway start', 'R'], ['air', 'Air start', 'T']].map(([a, t, k]) => `<button data-a="${a}"><span>${t}</span><kbd>${k}</kbd></button>`).join('');
@@ -192,11 +198,11 @@ function updateButtons() {
   const on = { start: jet.engine.running, parking: jet.parkingBrake, gear: s.gear === 'down' || s.gear === 'lowering', flaps: jet.flapsTarget > 0, airbrake: jet.airbrakeOn,
     canopy: s.canopy, ladder: s.ladder === 'out' || s.ladder === 'extending', hook: s.hook === 'down' || s.hook === 'lowering', nav: s.navLights, formation: s.formationLights,
     landing: s.landingLight, refuel: s.refuel, belly: s.belly, shoulder: s.shoulder, visor: s.visor,
-    autoThrottle: auto.on, invertPitch: !!input.touch?.invert, tday: world.time === 'day', tsunset: world.time === 'sunset', tnight: world.time === 'night',
+    autoThrottle: auto.on, mouseAim: !!maim?.on, invertPitch: !!input.touch?.invert, tday: world.time === 'day', tsunset: world.time === 'sunset', tnight: world.time === 'night',
     cam1: camMode === 'chase', cam2: camMode === 'cockpit', cam3: camMode === 'orbit', cam4: camMode === 'tower' };
   document.querySelectorAll('button[data-a]').forEach((b) => b.classList.toggle('on', !!on[b.dataset.a]));
 }
-$('go').addEventListener('click', () => { started = true; $('intro').hidden = true; input.touch?.showGuide(); sound.start(); togglePause(false); updateButtons(); });
+$('go').addEventListener('click', () => { started = true; $('intro').hidden = true; input.touch?.showGuide(); if (maim && !maim.on) { maim.set(true, jet); input.mouseAim = true; } sound.start(); togglePause(false); updateButtons(); });
 $('resume').addEventListener('click', () => togglePause(false));
 $('muteBtn').addEventListener('click', () => { sound.muted = !sound.muted; $('muteBtn').textContent = sound.muted ? 'Sound off' : 'Sound on'; $('muteBtn').blur(); });
 
@@ -210,8 +216,19 @@ function placeCamera(dt) {
   if (camMode === 'cockpit') {
     const eye = new THREE.Vector3(0, 0.9, 4.62).applyQuaternion(jet.quat).add(origin);
     camera.position.copy(eye);
-    const q = jet.quat.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(input.look.y * 0.7, Math.PI + input.look.x * 1.7, 0, 'YXZ')));
-    camera.quaternion.copy(q); camera.fov = 72; camera.near = 0.02;
+    if (maim?.on) { camera.up.copy(up); camera.lookAt(eye.clone().add(maim.view)); }
+    else {
+      const q = jet.quat.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(input.look.y * 0.7, Math.PI + input.look.x * 1.7, 0, 'YXZ')));
+      camera.quaternion.copy(q);
+    }
+    camera.fov = 72; camera.near = 0.02;
+  } else if (camMode === 'chase' && maim?.on) {
+    // mouse aim: the camera sits behind the jet along the aim line and looks where you're aiming
+    const v = maim.view;
+    const want = centre.clone().addScaledVector(v, -24).add(new THREE.Vector3(0, 5, 0));
+    chasePos.lerp(want, 1 - Math.exp(-dt * 12));
+    if (chasePos.y < 1) chasePos.y = 1;
+    camera.position.copy(chasePos); camera.up.set(0, 1, 0); camera.lookAt(centre.clone().addScaledVector(v, 40).add(new THREE.Vector3(0, 2, 0))); camera.fov = 60; camera.near = 0.1;
   } else if (camMode === 'chase') {
     const flat = fwd.clone(); flat.y *= 0.6; flat.normalize();
     const want = centre.clone().addScaledVector(flat, -24).add(new THREE.Vector3(0, 6, 0)).addScaledVector(up, 1.5);
@@ -243,6 +260,11 @@ function frame(now) {
   input.update(dt);
   if (dt > 0) autoThrottle(dt);
   const c = input.c;
+  if (maim?.on && dt > 0) {
+    maim.update(dt);
+    const k = (...codes) => codes.some((x) => input.down.has(x));
+    maim.fly(jet, c, { pitch: k('KeyW', 'KeyS', 'ArrowUp', 'ArrowDown'), roll: k('KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight'), yaw: k('KeyQ', 'KeyE') });
+  }
   acc += dt;
   let n = 0;
   while (acc >= STEP && n++ < 12) { jet.step(STEP, c); acc -= STEP; }
@@ -274,6 +296,7 @@ function frame(now) {
   placeCamera(dt || 1 / 60);
   sound.update(e.rpm, e.ab, sound.muted || paused || !started, camMode === 'cockpit');
   hud.throttle = c.throttle; hud.auto = auto.on;
+  hud.marks = maim?.on ? { aim: jet.pos.clone().addScaledVector(maim.aim, 3000), nose: jet.pos.clone().addScaledVector(jet.axes().fwd, 3000), ground: maim.ground } : null;
   if (input.touch) {
     const t = input.touch, e = jet.engine;
     t.showThrottle(c.throttle); t.onGround = jet.onGround;
@@ -283,7 +306,7 @@ function frame(now) {
   let m = performance.now() < msgUntil ? msg : '';
   if (!m && started && !jet.crashed) m = tanker.guideText();
   if (jet.tailStrike && jet.time - jet.tailStrike < 2) m = 'Tail strike! Lower the nose a little';
-  if (started && !m && !jet.engine.running && jet.engine.starting <= 0 && !jet.crashed) m = 'Press I to start the engine';
+  if (started && !m && !jet.engine.running && jet.engine.starting <= 0 && !jet.crashed) m = TOUCH ? 'Tap Engine to start it' : 'Press I to start the engine';
   else if (started && !m && jet.engine.running && jet.parkingBrake && jet.onGround) m = 'Press P to let off the parking brake, then hold Shift for throttle';
   hud.draw(jet, camera, camMode, m);
   $('crash').hidden = !jet.crashed; if (jet.crashed) $('crashWhy').textContent = jet.crashReason;

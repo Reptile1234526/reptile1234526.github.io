@@ -96,6 +96,7 @@ body.touch.menu .tbr{display:none}
 #turn{display:none}
 @media (orientation:portrait){body.touch #turn{display:grid;position:fixed;inset:0;z-index:20;place-items:center;background:rgba(5,8,7,.94);text-align:center;padding:24px;font-size:18px}}
 @media (max-height:500px){.card{padding:14px 18px}.card h1{font-size:26px;margin-bottom:6px}.card p{font-size:14px;margin-bottom:8px}.steps{margin:8px 0 10px;grid-template-columns:repeat(5,1fr)}.steps div{padding:6px 8px;font-size:12.5px}.steps b{font-size:17px}.overlay{overflow:auto;place-items:start center}}
+body.maim canvas#view{cursor:none}
 </style>
 </head>
 <body>
@@ -120,8 +121,8 @@ body.touch.menu .tbr{display:none}
     <div class="steps">
       <div><b>1</b><span class="k">Press <kbd>I</kbd> to start the engine</span><span class="t">Tap Engine to start it</span></div>
       <div><b>2</b><span class="k">Press <kbd>P</kbd> to let off the parking brake</span><span class="t">Tap Park brake to let it off</span></div>
-      <div><b>3</b><span class="k">Hold <kbd>Shift</kbd> to add throttle</span><span class="t">Slide THR up for power</span></div>
-      <div><b>4</b><span class="k">At 150 knots, hold <kbd>S</kbd> to lift the nose</span><span class="t">At 150 knots, drag your left thumb down to lift the nose</span></div>
+      <div><b>3</b><span class="k">Click the view, then hold <kbd>Shift</kbd> for throttle</span><span class="t">Slide THR up for power</span></div>
+      <div><b>4</b><span class="k">At 150 knots, move the mouse up to lift the nose</span><span class="t">At 150 knots, drag your left thumb down to lift the nose</span></div>
       <div><b>5</b><span class="k">Climbing? Press <kbd>G</kbd> for gear up</span><span class="t">Climbing? Tap Gear</span></div>
     </div>
     <button id="go" disabled>Loading…</button>

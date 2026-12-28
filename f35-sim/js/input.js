@@ -4,6 +4,9 @@ export const KEYS = [
   ['A / D or ← / →', 'Roll left / right'],
   ['Q / E', 'Rudder and nose-wheel steering'],
   ['Shift / Z', 'Throttle up / down (tap for small changes, hold for big ones; top 8% is afterburner)'],
+  ['Mouse', 'Mouse aim (on to start with): point where you want to go and the jet flies there. Click the view to lock the mouse'],
+  ['Space (hold)', 'Look around without changing where you aim'],
+  ['8', 'Mouse aim on or off'],
   ['7', 'Speed match: holds your speed, or the tanker\'s when you\'re behind it'],
   ['I', 'Start the engine'],
   ['B (hold)', 'Wheel brakes'],
@@ -21,7 +24,7 @@ export const KEYS = [
   ['5', 'Start behind the tanker to refuel'],
   ['6', 'Start on final for a cable-catch landing'],
   ['X', 'Day, sunset or night'],
-  ['Mouse drag', 'Look around (turns the pilot\'s head in the cockpit)'],
+  ['Mouse drag', 'With mouse aim off: look around (turns the pilot\'s head in the cockpit)'],
   ['R', 'Start over on the runway'],
   ['T', 'Start in the air'],
   ['Esc', 'Pause and show this list'],
@@ -29,7 +32,7 @@ export const KEYS = [
 
 const ACTIONS = { KeyG: 'gear', KeyF: 'flaps', KeyV: 'airbrake', KeyC: 'canopy', KeyK: 'ladder', KeyH: 'hook', KeyL: 'nav', KeyO: 'formation', KeyN: 'landing',
   KeyU: 'refuel', KeyJ: 'belly', KeyY: 'shoulder', KeyM: 'visor', KeyI: 'start', KeyP: 'parking', KeyR: 'reset', KeyT: 'air',
-  KeyX: 'time', Digit7: 'autoThrottle', Digit5: 'refuelMission', Digit6: 'cableMission', Digit1: 'cam1', Digit2: 'cam2', Digit3: 'cam3', Digit4: 'cam4', Escape: 'pause' };
+  KeyX: 'time', Digit7: 'autoThrottle', Digit8: 'mouseAim', Digit5: 'refuelMission', Digit6: 'cableMission', Digit1: 'cam1', Digit2: 'cam2', Digit3: 'cam3', Digit4: 'cam4', Escape: 'pause' };
 
 export class Input {
   constructor(el, onAction) {
@@ -45,9 +48,9 @@ export class Input {
     addEventListener('keyup', (e) => this.down.delete(e.code));
     addEventListener('blur', () => this.down.clear());
     let drag = null;
-    el.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointerdown', (e) => { if (this.mouseAim) return; drag = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); });
     el.addEventListener('pointermove', (e) => {
-      if (!drag) return;
+      if (!drag || this.mouseAim) return;
       const dx = (e.clientX - drag.x) / innerWidth, dy = (e.clientY - drag.y) / innerHeight; drag = { x: e.clientX, y: e.clientY };
       this.orbit.yaw -= dx * 4; this.orbit.pitch = Math.max(-0.2, Math.min(1.4, this.orbit.pitch + dy * 3));
       this.look.x = Math.max(-1, Math.min(1, this.look.x - dx * 3)); this.look.y = Math.max(-1, Math.min(1, this.look.y - dy * 3));

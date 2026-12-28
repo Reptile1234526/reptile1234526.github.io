@@ -74,6 +74,18 @@ export class Hud {
     const vs = jet.vel.y * 196.85;
     g.textAlign = 'right'; g.fillText(`${vs >= 0 ? '+' : ''}${Math.round(vs / 10) * 10} ft/min`, cx + 326, cy + 62);
 
+    // mouse aim: a circle where you're aiming and a cross where the nose points
+    if (this.marks) {
+      const proj = (p) => { const v = p.clone().project(camera); return v.z < 1 && Math.abs(v.x) < 1.2 && Math.abs(v.y) < 1.2 ? { x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h } : null; };
+      const a = proj(this.marks.aim), n = proj(this.marks.nose);
+      g.save(); g.lineWidth = 2;
+      if (n) { g.beginPath(); g.moveTo(n.x - 12, n.y); g.lineTo(n.x - 4, n.y); g.moveTo(n.x + 4, n.y); g.lineTo(n.x + 12, n.y); g.moveTo(n.x, n.y - 12); g.lineTo(n.x, n.y - 4); g.moveTo(n.x, n.y + 4); g.lineTo(n.x, n.y + 12); g.stroke(); }
+      if (a) { g.strokeStyle = '#fff'; g.beginPath(); g.arc(a.x, a.y, 11, 0, 7); g.stroke(); g.beginPath(); g.arc(a.x, a.y, 1.5, 0, 7); g.fillStyle = '#fff'; g.fill(); }
+      if (a && n && Math.hypot(a.x - n.x, a.y - n.y) > 30) { g.setLineDash([4, 6]); g.strokeStyle = 'rgba(255,255,255,0.45)'; g.beginPath(); g.moveTo(n.x, n.y); g.lineTo(a.x, a.y); g.stroke(); g.setLineDash([]); }
+      g.restore();
+      if (this.marks.ground) { g.fillStyle = '#ffd23f'; g.font = '700 18px ui-monospace, Menlo, monospace'; g.textAlign = 'center'; g.fillText('PULL UP', cx, cy + 120); g.fillStyle = GREEN; }
+    }
+
     // bottom status strip
     g.textAlign = 'center'; g.font = '600 13px ui-monospace, Menlo, monospace';
     const e = jet.engine;

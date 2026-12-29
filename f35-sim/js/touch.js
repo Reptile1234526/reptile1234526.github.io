@@ -70,6 +70,9 @@ export function buildTouch(input, act) {
   hold('trl', '◀', () => { t.yaw = -1; }, () => { if (t.yaw < 0) t.yaw = 0; });
   hold('trr', '▶', () => { t.yaw = 1; }, () => { if (t.yaw > 0) t.yaw = 0; });
   hold('tbrk', 'BRAKE', () => { t.brake = 1; }, () => { t.brake = 0; });
+  // dogfight buttons, shown only in that mission
+  hold('tfire', 'FIRE', () => { t.fire = true; }, () => { t.fire = false; });
+  hold('tmsl', 'MSL', () => { input.missileQ = true; }, () => {});
 
   // quick buttons in the top corners, clear of the heading tape
   const quick = (cls, list) => {

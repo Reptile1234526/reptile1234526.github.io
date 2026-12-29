@@ -12,6 +12,7 @@ import { isTouch, buildTouch, Tilt } from './touch.js';
 import { MouseAim } from './mouseaim.js';
 import { makeTex } from './tex.js';
 import { Bandits } from './bandits.js';
+import { Combat } from './combat.js';
 import { Hud } from './hud.js';
 import { EngineSound } from './audio.js';
 import { Tanker } from './tanker.js';
@@ -49,6 +50,7 @@ let rig = null, table = null, head = null;
 const tanker = new Tanker(scene);
 const cables = new Cables(scene);
 const bandits = new Bandits(scene);
+const combat = new Combat(scene, bandits);
 let recLocal = new THREE.Vector3(0, 1.0, 2.5), hookTipLocal = null; // refuel spot (jet axes) and the hook shoe (hook's own axes)
 const GLOW = { day: 1, sunset: 1.7, night: 3 };
 
@@ -144,6 +146,10 @@ function act(a) {
       jet.reset(false); resetRig(false); cables.reset(jet);
       jet.pos.set(0, 270, -6500); jet.vel.set(0, -3.9, 75); jet.prevVhat.copy(jet.vel).normalize(); jet.gearPos = 1; jet.flaps = 1; jet.flapsTarget = 1; jet.engine.rpm = 0.45; input.c.throttle = 0.3;
       say('On final for runway 36. Press H to lower the hook, then land before the yellow markers'); msgUntil = performance.now() + 6000; break;
+    case 'dogfightMission':
+      jet.reset(false); resetRig(true); cables.reset(jet); input.c.throttle = 0.8; jet.engine.rpm = 0.85; setAuto(false);
+      combat.start(jet); document.body.classList.add('fight');
+      say(TOUCH ? 'Dogfight! Hold FIRE for the gun, tap MSL for a missile once the box says LOCK' : 'Dogfight! Left mouse fires the gun, right click fires a missile once the box says LOCK'); msgUntil = performance.now() + 6000; break;
     case 'interceptMission':
       jet.reset(false); resetRig(true); cables.reset(jet); input.c.throttle = 0.75; jet.engine.rpm = 0.8; setAuto(false);
       bandits.start(jet, 3);
@@ -159,8 +165,8 @@ function act(a) {
     default: if (rig) { const r = rig.toggle(a, jet); if (r) say(r); }
   }
   updateButtons();
-  if (maim && ['reset', 'air', 'refuelMission', 'cableMission', 'interceptMission'].includes(a)) maim.reset(jet);
-  if (['reset', 'air', 'refuelMission', 'cableMission'].includes(a)) bandits.clear();
+  if (maim && ['reset', 'air', 'refuelMission', 'cableMission', 'interceptMission', 'dogfightMission'].includes(a)) maim.reset(jet);
+  if (['reset', 'air', 'refuelMission', 'cableMission', 'interceptMission'].includes(a)) { combat.stop(); document.body.classList.remove('fight'); if (a !== 'interceptMission') bandits.clear(); }
 }
 
 function setAuto(on) {
@@ -199,7 +205,7 @@ if (TOUCH) BUTTONS.unshift(['invertPitch', 'Invert pitch', '']);
 else BUTTONS.unshift(['mouseAim', 'Mouse aim', '8']);
 $('buttons').innerHTML = BUTTONS.map(([a, t, k]) => `<button data-a="${a}"><span>${t}</span><kbd>${k}</kbd></button>`).join('');
 $('times').innerHTML = [['tday', 'Day'], ['tsunset', 'Sunset'], ['tnight', 'Night']].map(([a, t]) => `<button data-a="${a}">${t}</button>`).join('');
-$('missions').innerHTML = [['refuelMission', 'Refuel from tanker', '5'], ['autoThrottle', 'Speed match', '7'], ['cableMission', 'Cable-catch landing', '6'], ['interceptMission', 'Intercept bandits', '9'], ['reset', 'Runway start', 'R'], ['air', 'Air start', 'T']].map(([a, t, k]) => `<button data-a="${a}"><span>${t}</span><kbd>${k}</kbd></button>`).join('');
+$('missions').innerHTML = [['refuelMission', 'Refuel from tanker', '5'], ['autoThrottle', 'Speed match', '7'], ['cableMission', 'Cable-catch landing', '6'], ['interceptMission', 'Intercept bandits', '9'], ['dogfightMission', 'Dogfight game', '0'], ['reset', 'Runway start', 'R'], ['air', 'Air start', 'T']].map(([a, t, k]) => `<button data-a="${a}"><span>${t}</span><kbd>${k}</kbd></button>`).join('');
 $('cams').innerHTML = [['cam1', 'Chase'], ['cam2', 'Cockpit'], ['cam3', 'Orbit'], ['cam4', 'Tower']].map(([a, t], i) => `<button data-a="${a}">${t}<kbd>${i + 1}</kbd></button>`).join('');
 document.addEventListener('click', (e) => { const b = e.target.closest('button[data-a]'); if (b) { act(b.dataset.a); b.blur(); if (menuOpen && b.closest('#missions,#cams,#times') && b.dataset.a !== 'autoThrottle') setMenu(false); } });
 function updateButtons() {
@@ -305,6 +311,9 @@ function frame(now) {
     }
   }
   event = bandits.update(dt, jet) || event;
+  const fight = combat.update(dt, jet, { gun: !!(input.fire || input.down.has('ControlLeft') || input.down.has('ControlRight') || input.touch?.fire), missile: !!input.missileQ });
+  input.missileQ = false;
+  event = fight || event;
   if (event) say(event, 4000);
   // flame: short and blue at high dry power, long and orange in afterburner
   const e = jet.engine, dry = Math.max(0, (e.rpm - 0.75) / 0.25);
@@ -314,6 +323,7 @@ function frame(now) {
   sound.update(e.rpm, e.ab, sound.muted || paused || !started, camMode === 'cockpit');
   hud.throttle = c.throttle; hud.auto = auto.on;
   hud.targets = bandits.marks();
+  hud.combat = combat.active ? { score: combat.score, wave: combat.wave, hp: combat.hp, ammo: combat.ammo, msl: combat.msl, lock: combat.lock, pipper: combat.pipper(jet), hurt: combat.hurt } : null;
   hud.marks = maim?.on ? { aim: jet.pos.clone().addScaledVector(maim.aim, 3000), nose: jet.pos.clone().addScaledVector(jet.axes().fwd, 3000), ground: maim.ground } : null;
   if (input.touch) {
     const t = input.touch, e = jet.engine;

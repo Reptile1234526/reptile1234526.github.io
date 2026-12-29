@@ -24,6 +24,9 @@ export const KEYS = [
   ['5', 'Start behind the tanker to refuel'],
   ['6', 'Start on final for a cable-catch landing'],
   ['9', 'Intercept: chase three red bandits and tag each one from behind'],
+  ['0', 'Dogfight: an arcade game with waves of bandits that shoot back'],
+  ['Left mouse / Ctrl', 'Dogfight: fire the gun (aim with the lead circle)'],
+  ['Right click / Enter', 'Dogfight: fire a missile (it homes in once the box says LOCK)'],
   ['X', 'Day, sunset or night'],
   ['Mouse drag', 'With mouse aim off: look around (turns the pilot\'s head in the cockpit)'],
   ['R', 'Start over on the runway'],
@@ -33,7 +36,7 @@ export const KEYS = [
 
 const ACTIONS = { KeyG: 'gear', KeyF: 'flaps', KeyV: 'airbrake', KeyC: 'canopy', KeyK: 'ladder', KeyH: 'hook', KeyL: 'nav', KeyO: 'formation', KeyN: 'landing',
   KeyU: 'refuel', KeyJ: 'belly', KeyY: 'shoulder', KeyM: 'visor', KeyI: 'start', KeyP: 'parking', KeyR: 'reset', KeyT: 'air',
-  KeyX: 'time', Digit7: 'autoThrottle', Digit8: 'mouseAim', Digit9: 'interceptMission', Digit5: 'refuelMission', Digit6: 'cableMission', Digit1: 'cam1', Digit2: 'cam2', Digit3: 'cam3', Digit4: 'cam4', Escape: 'pause' };
+  KeyX: 'time', Digit7: 'autoThrottle', Digit8: 'mouseAim', Digit9: 'interceptMission', Digit0: 'dogfightMission', Digit5: 'refuelMission', Digit6: 'cableMission', Digit1: 'cam1', Digit2: 'cam2', Digit3: 'cam3', Digit4: 'cam4', Escape: 'pause' };
 
 export class Input {
   constructor(el, onAction) {
@@ -47,6 +50,11 @@ export class Input {
       this.down.add(e.code);
     });
     addEventListener('keyup', (e) => this.down.delete(e.code));
+    // dogfight: left mouse button fires the gun, right click (or Enter) fires a missile
+    el.addEventListener('mousedown', (e) => { if (e.button === 0) this.fire = true; if (e.button === 2) this.missileQ = true; });
+    addEventListener('mouseup', (e) => { if (e.button === 0) this.fire = false; });
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+    addEventListener('keydown', (e) => { if (e.code === 'Enter' && !e.repeat) this.missileQ = true; });
     addEventListener('blur', () => this.down.clear());
     let drag = null;
     el.addEventListener('pointerdown', (e) => { if (this.mouseAim) return; drag = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); });

@@ -84,6 +84,7 @@ export class Hud {
           const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h, r = 14;
           g.strokeRect(x - r, y - r, 2 * r, 2 * r);
           if (t.tag > 0) { g.beginPath(); g.arc(x, y, r + 6, -Math.PI / 2, -Math.PI / 2 + t.tag * Math.PI * 2); g.stroke(); }
+          if (t.hp != null) { g.fillRect(x - r, y - r - 7, 2 * r * t.hp, 3); }
           g.fillText(t.dist < 10000 ? `${Math.round(t.dist)} m` : `${(t.dist / 1000).toFixed(0)} km`, x, y + r + 14);
         } else {
           // off screen: an arrow at the edge pointing toward it
@@ -93,6 +94,28 @@ export class Hud {
         }
         g.restore();
       }
+    }
+
+    // dogfight: score line, weapons, lock box and gun lead circle
+    if (this.combat) {
+      const cb = this.combat;
+      if (cb.hurt > 0) { const gr = g.createRadialGradient(cx, cy, Math.min(w, h) * 0.3, cx, cy, Math.max(w, h) * 0.7); gr.addColorStop(0, 'rgba(255,0,0,0)'); gr.addColorStop(1, `rgba(255,30,20,${cb.hurt})`); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = GREEN; }
+      g.save(); g.textAlign = 'center'; g.font = '700 14px ui-monospace, Menlo, monospace';
+      g.fillStyle = cb.hp < 30 ? '#ff5a4f' : GREEN;
+      g.fillText(`WAVE ${cb.wave}   SCORE ${cb.score}   HULL ${Math.ceil(cb.hp)}%`, cx, this.touch ? 128 : 82);
+      g.fillStyle = GREEN; g.font = '600 13px ui-monospace, Menlo, monospace'; g.textAlign = 'left';
+      g.fillText(`GUN ${cb.ammo}`, cx - 326, cy + 116); g.fillText(`MSL ${cb.msl}`, cx - 326, cy + 134);
+      const proj = (p) => { const v = p.clone().project(camera); return v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 ? { x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h } : null; };
+      if (cb.lock) {
+        const q = proj(cb.lock.pos);
+        if (q) {
+          g.strokeStyle = cb.lock.locked ? '#ff5a4f' : '#ffd23f'; g.lineWidth = 2; const r = 26 - 8 * cb.lock.progress;
+          g.beginPath(); g.moveTo(q.x, q.y - r); g.lineTo(q.x + r, q.y); g.lineTo(q.x, q.y + r); g.lineTo(q.x - r, q.y); g.closePath(); g.stroke();
+          g.fillStyle = g.strokeStyle; g.textAlign = 'center'; g.fillText(cb.lock.locked ? 'LOCK' : 'LOCKING', q.x, q.y - r - 8);
+        }
+      }
+      if (cb.pipper) { const q = proj(cb.pipper); if (q) { g.strokeStyle = GREEN; g.lineWidth = 2; g.beginPath(); g.arc(q.x, q.y, 16, 0, 7); g.stroke(); g.beginPath(); g.arc(q.x, q.y, 2, 0, 7); g.fillStyle = GREEN; g.fill(); } }
+      g.restore();
     }
 
     // tilt steering: a small dial with the jet's bank (green) and the bank the phone asks for (white)

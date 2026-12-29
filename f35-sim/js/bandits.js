@@ -36,13 +36,14 @@ function banditModel() {
   return g;
 }
 
-class Bandit {
+export class Bandit {
   constructor(scene, pos, heading, name, rnd) {
     this.obj = banditModel(); scene.add(this.obj);
     this.name = name; this.rnd = rnd;
     this.pos = pos.clone(); this.speed = 210 + rnd() * 30;
     this.dir = new V3(Math.sin(heading), 0, Math.cos(heading));
     this.bank = 0; this.turn = 0; this.climb = 0; this.next = 0; this.tag = 0; this.state = 'free'; this.leave = 0;
+    this.hp = 5; this.attack = false;
   }
   remove(scene) { scene.remove(this.obj); }
 
@@ -59,6 +60,13 @@ class Bandit {
       this.climbTarget = (this.rnd() - 0.5) * (chased ? 0.5 : 0.2);
     }
     let turnT = this.turnTarget || 0, climbT = this.climbTarget || 0;
+    // dogfight: when you're not on its tail, it turns to come after you
+    if (this.attack && !chased && dist < 6000) {
+      const to = toJet.clone().divideScalar(Math.max(dist, 1));
+      const side = new V3().crossVectors(this.dir, UP).normalize().dot(to); // + = you're to its right
+      turnT = -clamp(side * 3 + (to.dot(this.dir) < 0 ? Math.sign(-side || 1) * 0.6 : 0), -1, 1);
+      climbT = clamp(to.y * 1.5, -0.4, 0.4);
+    }
     if (this.state === 'tagged') { turnT = Math.sin(t * 5) * 0.25; climbT = 0.08; this.leave += dt; }
     // stay over the map and above the hills
     const home = this.pos.clone().setY(0);
@@ -89,19 +97,28 @@ class Bandit {
 
 export class Bandits {
   constructor(scene) { this.scene = scene; this.list = []; this.active = false; this.t = 0; }
-  start(jet, count = 3) {
-    this.clear();
+  start(jet, count = 3, mode = 'tag') {
+    this.clear(); this.mode = mode;
     let seed = 1 + Math.floor(Math.random() * 1e6);
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const { fwd } = jet.axes(); const right = new V3().crossVectors(fwd, UP).normalize();
-    const names = ['Bandit 1', 'Bandit 2', 'Bandit 3', 'Bandit 4', 'Bandit 5'];
+    const names = [];
     for (let i = 0; i < count; i++) {
       const p = jet.pos.clone().addScaledVector(fwd, 3500 + i * 2200 + rnd() * 800).addScaledVector(right, (rnd() - 0.5) * 3000);
       p.y = 900 + rnd() * 900;
       const heading = Math.atan2(fwd.x, fwd.z) + (rnd() - 0.5) * 2.4;
-      this.list.push(new Bandit(this.scene, p, heading, names[i], rnd));
+      const b = new Bandit(this.scene, p, heading, names[i] || `Bandit ${i + 1}`, rnd); b.attack = mode === 'fight'; this.list.push(b);
     }
     this.active = true; this.t = 0; this.tagged = 0; this.count = count; this.done = false;
+  }
+  add(jet, count) {
+    const rnd = Math.random, { fwd } = jet.axes();
+    for (let i = 0; i < count; i++) {
+      const a = Math.atan2(fwd.x, fwd.z) + (rnd() - 0.5) * 2.5, d = 5000 + rnd() * 3000;
+      const p = jet.pos.clone().add(new V3(Math.sin(a) * d, 0, Math.cos(a) * d)); p.y = THREE.MathUtils.clamp(jet.pos.y + (rnd() - 0.5) * 800, 800, 3500);
+      const b = new Bandit(this.scene, p, a + Math.PI + (rnd() - 0.5), `Bandit ${this.list.length + 1}`, rnd); b.attack = true; this.list.push(b);
+    }
+    this.active = true;
   }
   clear() { for (const b of this.list) b.remove(this.scene); this.list = []; this.active = false; }
 
@@ -113,7 +130,7 @@ export class Bandits {
     let msg = '';
     for (const b of this.list) {
       const dist = b.update(dt, this.t, jet);
-      if (b.state === 'free') {
+      if (b.state === 'free' && this.mode !== 'fight') {
         const to = b.pos.clone().sub(jet.pos), d = to.length(); to.divideScalar(d);
         const inNose = Math.acos(clamp(to.dot(fwd), -1, 1)) < TAG_CONE;
         const onTail = Math.acos(clamp(b.dir.dot(to), -1, 1)) < TAIL_CONE; // you're behind it, looking the way it's going
@@ -126,7 +143,7 @@ export class Bandits {
     }
     // tagged bandits fly off and disappear after a while
     for (const b of this.list.filter((x) => x.state === 'tagged' && x.leave > 12)) { b.remove(this.scene); this.list.splice(this.list.indexOf(b), 1); }
-    if (!this.done && this.tagged === this.count) {
+    if (this.mode !== 'fight' && !this.done && this.tagged === this.count) {
       this.done = true; const s = Math.round(this.t);
       msg = `All ${this.count} bandits tagged in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}. Press 9 to go again`;
     }
@@ -136,10 +153,10 @@ export class Bandits {
   // what the HUD shows for each bandit
   marks() {
     if (!this.active) return [];
-    return this.list.filter((b) => b.state === 'free').map((b) => ({ pos: b.pos, dist: b.dist, tag: b.tag / TAG_TIME, hot: b.inRange, name: b.name }));
+    return this.list.filter((b) => b.state === 'free').map((b) => ({ pos: b.pos, dist: b.dist, tag: this.mode === 'fight' ? 0 : b.tag / TAG_TIME, hot: b.inRange || b.locked, name: b.name, hp: this.mode === 'fight' ? b.hp / 5 : null }));
   }
   guide(jet) {
-    if (!this.active || this.done) return '';
+    if (!this.active || this.done || this.mode === 'fight') return '';
     const free = this.list.filter((b) => b.state === 'free');
     if (!free.length) return '';
     const near = free.reduce((a, b) => (b.dist < a.dist ? b : a));

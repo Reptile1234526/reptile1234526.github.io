@@ -79,7 +79,7 @@ export class Input {
     const t = this.touch;
     if (t) {
       if (t.stick) { c.pitch = t.stick.pitch; c.roll = t.stick.roll; }
-      else if (t.tilt) { c.pitch = t.tilt.pitch; c.roll = t.tilt.roll; }
+      else if (t.tilt) { c.pitch = t.tilt.pitch; if (t.onGround && !t.yaw) c.yaw = Math.max(-1, Math.min(1, t.tilt.rollDeg / 18)); } // roll is set from the bank in main.js
       if (t.yaw) c.yaw = ease(c.yaw, t.yaw, 5);
       // on the ground, moving the stick sideways steers the nose wheel too
       else if (t.onGround && t.stick) c.yaw = t.stick.roll;

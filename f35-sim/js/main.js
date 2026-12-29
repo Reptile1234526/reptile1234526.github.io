@@ -152,6 +152,7 @@ function act(a) {
     case 'pause': togglePause(); break;
     case 'menu': setMenu(!menuOpen); break;
     case 'tilt': tilt?.toggle(); break;
+    case 'tiltLevel': tilt?.level(); break;
     case 'mouseAim': if (maim) { maim.set(!maim.on, jet); input.mouseAim = maim.on; say(maim.on ? 'Mouse aim on: point where you want to fly. Click the view to lock the mouse' : 'Mouse aim off: fly with the keys'); } break;
     case 'invertPitch': if (input.touch) { input.touch.setInvert(!input.touch.invert); say(input.touch.invert ? 'Pitch inverted: drag up to lift the nose' : 'Pitch normal: drag down to lift the nose'); } break;
     case 'camCycle': camMode = { chase: 'cockpit', cockpit: 'orbit', orbit: 'tower', tower: 'chase' }[camMode]; say({ chase: 'Chase camera', cockpit: 'Cockpit camera', orbit: 'Orbit camera (drag to look)', tower: 'Tower camera' }[camMode]); break;
@@ -268,6 +269,13 @@ function frame(now) {
   input.update(dt);
   if (dt > 0) autoThrottle(dt);
   const c = input.c;
+  // tilt steering: roll the jet until its bank matches the phone's
+  const tt = input.touch;
+  if (tt?.tilt && !tt.stick) {
+    if (jet.onGround) c.roll = 0;
+    else { const bank = jet.euler().bank; c.roll = THREE.MathUtils.clamp((tt.tilt.bank - bank) * 1.8, -1, 1); }
+  }
+  hud.tilt = tt?.tilt && !tt.stick ? tt.tilt.bank : null;
   if (maim?.on && dt > 0) {
     maim.update(dt);
     const k = (...codes) => codes.some((x) => input.down.has(x));

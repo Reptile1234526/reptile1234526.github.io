@@ -95,6 +95,16 @@ export class Hud {
       }
     }
 
+    // tilt steering: a small dial with the jet's bank (green) and the bank the phone asks for (white)
+    if (this.tilt != null) {
+      const bank = jet.euler().bank, dx = cx, dy = h - 70, r = 30;
+      g.save(); g.lineWidth = 2; g.globalAlpha = 0.9;
+      g.beginPath(); g.arc(dx, dy, r, Math.PI, 2 * Math.PI); g.stroke();
+      const tick = (a, len, col) => { g.strokeStyle = col; g.beginPath(); g.moveTo(dx, dy); g.lineTo(dx + Math.sin(a) * len, dy - Math.cos(a) * len); g.stroke(); };
+      tick(this.tilt, r + 6, '#fff'); tick(bank, r - 4, GREEN);
+      g.restore();
+    }
+
     // mouse aim: a circle where you're aiming and a cross where the nose points
     if (this.marks) {
       const proj = (p) => { const v = p.clone().project(camera); return v.z < 1 && Math.abs(v.x) < 1.2 && Math.abs(v.y) < 1.2 ? { x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h } : null; };

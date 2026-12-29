@@ -78,8 +78,9 @@ export function buildTouch(input, act) {
       const b = el('button', 'tq', label, bar); b.dataset.a = a;
     }
   };
-  quick('tbl', [['menu', 'Menu'], ['gear', 'Gear'], ['camCycle', 'Camera'], ['tilt', 'Tilt']]);
+  quick('tbl', [['menu', 'Menu'], ['gear', 'Gear'], ['camCycle', 'Camera'], ['tilt', 'Tilt'], ['tiltLevel', 'Level']]);
   t.tiltBtn = document.querySelector('.tq[data-a="tilt"]');
+  t.levelBtn = document.querySelector('.tq[data-a="tiltLevel"]'); t.levelBtn.setAttribute('hidden', '');
   quick('tbr', [['flaps', 'Flaps'], ['parking', 'Park brake'], ['start', 'Engine']]);
   // the button you need next glows
   let hinted = null;
@@ -99,8 +100,8 @@ export function buildTouch(input, act) {
   t.showGuide = () => { guide.hidden = false; };
 }
 
-// Tilt steering: the phone's tilt sensor becomes the stick. Tilt like a steering wheel to roll,
-// tip the top toward you to lift the nose. "Level" is however the phone was held when Tilt was turned on.
+// Tilt steering: tilt the phone like a steering wheel and the jet banks to match;
+// tip the top toward you to climb. "Level" is however the phone was held when Tilt was turned on.
 export function upInScreen(alpha, beta, gamma, screenAngle) {
   const r = Math.PI / 180, b = beta * r, g = gamma * r, a = screenAngle * r;
   // world "up" seen from the phone (W3C device axes: x right, y top, z out of the screen)
@@ -112,6 +113,7 @@ export function tiltAngles(u) {
   return { roll: Math.atan2(-u.x, Math.hypot(u.y, u.z)) * 180 / Math.PI, back: Math.atan2(u.z, u.y) * 180 / Math.PI };
 }
 export class Tilt {
+  level() { this.zero = null; this.say('Level set: however you hold the phone now is level'); }
   constructor(t, say) { this.t = t; this.say = say; this.on = false; this.zero = null; this.last = 0; this.onEv = (e) => this.read(e); }
   screenAngle() { return (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (window.orientation || 0); }
   read(e) {
@@ -121,7 +123,10 @@ export class Tilt {
     if (!this.zero) this.zero = a;
     const dz = (v, dead, full) => { const s = Math.sign(v), m = Math.max(0, Math.abs(v) - dead) / (full - dead); return s * Math.min(1, m) ** 1.4; };
     let back = a.back - this.zero.back; if (back > 180) back -= 360; if (back < -180) back += 360;
-    this.t.tilt = { roll: dz(a.roll - this.zero.roll, 2, 22), pitch: dz(-back, 2, 25) };
+    // the jet banks to match the phone: tilt the phone 20 degrees and it holds about 40 to 60 degrees of bank
+    let r = a.roll - this.zero.roll; if (r > 180) r -= 360; if (r < -180) r += 360;
+    const rr = Math.sign(r) * Math.max(0, Math.abs(r) - 2);
+    this.t.tilt = { rollDeg: rr, bank: Math.sign(rr) * Math.min(80, Math.abs(rr) * 3) * Math.PI / 180, pitch: dz(-back, 3, 25) };
   }
   async toggle() {
     if (this.on) { this.stop(); this.say('Tilt steering off'); return; }
@@ -139,11 +144,13 @@ export class Tilt {
     this.on = true; this.zero = null; this.last = 0; this.t.tilt = null;
     addEventListener('deviceorientation', this.onEv);
     this.t.tiltBtn?.classList.add('on'); if (this.t.tiltBtn) this.t.tiltBtn.textContent = 'Tilt on';
-    this.say("Tilt steering on. Hold the phone how you like, and that's level");
+    this.t.levelBtn?.removeAttribute('hidden');
+    this.say("Tilt on. The jet banks to match your phone. Hold it how you like; that's level", 5000);
     setTimeout(() => { if (this.on && !this.last) { this.stop(); this.say("No tilt readings came through, so tilt steering is off", 7000); } }, 2000);
   }
   stop() {
     this.on = false; this.t.tilt = null; removeEventListener('deviceorientation', this.onEv);
     this.t.tiltBtn?.classList.remove('on'); if (this.t.tiltBtn) this.t.tiltBtn.textContent = 'Tilt';
+    this.t.levelBtn?.setAttribute('hidden', '');
   }
 }
